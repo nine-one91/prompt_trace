@@ -156,7 +156,8 @@ class _SessionRowContent extends StatelessWidget {
   }
 
   String _formatTime(DateTime startedAt) {
-    return '${_twoDigits(startedAt.hour)}:${_twoDigits(startedAt.minute)}';
+    final localTime = startedAt.toLocal();
+    return '${_twoDigits(localTime.hour)}:${_twoDigits(localTime.minute)}';
   }
 
   String _promptSummary(String prompt) {

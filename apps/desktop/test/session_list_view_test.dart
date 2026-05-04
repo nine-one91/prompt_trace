@@ -96,6 +96,23 @@ void main() {
     expect(find.textContaining('Low confidence'), findsOneWidget);
   });
 
+  testWidgets('session row formats UTC start time in the local timezone', (
+    tester,
+  ) async {
+    final startedAt = DateTime.utc(2026, 5, 4, 1, 5);
+    final expectedTime = _clockLabel(startedAt.toLocal());
+    final utcTime = _clockLabel(startedAt.toUtc());
+
+    await tester.pumpWidget(
+      _testApp(SessionListView(records: [_record(startedAt: startedAt)])),
+    );
+
+    expect(find.text(expectedTime), findsOneWidget);
+    if (expectedTime != utcTime) {
+      expect(find.text(utcTime), findsNothing);
+    }
+  });
+
   testWidgets('empty state remains available when there are no rows', (
     tester,
   ) async {
@@ -125,11 +142,13 @@ Widget _testApp(Widget child) {
 SessionRecord _record({
   bool baselineDirty = false,
   Reliability reliability = Reliability.high,
+  DateTime? startedAt,
 }) {
   return _recordWithId(
     'session-1',
     baselineDirty: baselineDirty,
     reliability: reliability,
+    startedAt: startedAt,
   );
 }
 
@@ -144,6 +163,7 @@ SessionRecord _recordWithId(
   String sessionId, {
   bool baselineDirty = false,
   Reliability reliability = Reliability.high,
+  DateTime? startedAt,
 }) {
   return SessionRecord(
     session: Session(
@@ -153,7 +173,7 @@ SessionRecord _recordWithId(
       prompt: 'Render the dense desktop session list from SQLite records',
       repoPath: '/workspace/prompt_trace',
       branch: 'main',
-      startedAt: DateTime(2026, 5, 4, 10, 5),
+      startedAt: startedAt ?? DateTime(2026, 5, 4, 10, 5),
       endedAt: DateTime(2026, 5, 4, 10, 7, 3),
       latencyMs: 123000,
       status: SessionStatus.completed,
@@ -182,4 +202,9 @@ SessionRecord _recordWithId(
       createdAt: DateTime(2026, 5, 4, 10, 7, 5),
     ),
   );
+}
+
+String _clockLabel(DateTime value) {
+  return '${value.hour.toString().padLeft(2, '0')}:'
+      '${value.minute.toString().padLeft(2, '0')}';
 }
