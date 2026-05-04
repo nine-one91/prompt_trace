@@ -6,6 +6,7 @@ import 'package:prompt_trace_providers/providers.dart';
 import 'package:prompt_trace_review/review.dart';
 import 'package:prompt_trace_storage/storage.dart';
 
+import '../claude_turn_correlator.dart';
 import '../hook_event_reader.dart';
 import 'usage.dart';
 
@@ -18,11 +19,14 @@ final class RecordCommand {
   const RecordCommand({
     HookEventReader reader = const HookEventReader(),
     ProviderAdapter adapter = const ClaudeCodeAdapter(),
+    ClaudeTurnCorrelator turnCorrelator = const ClaudeTurnCorrelator(),
   }) : _reader = reader,
-       _adapter = adapter;
+       _adapter = adapter,
+       _turnCorrelator = turnCorrelator;
 
   final HookEventReader _reader;
   final ProviderAdapter _adapter;
+  final ClaudeTurnCorrelator _turnCorrelator;
 
   Future<int> run({
     required List<String> arguments,
@@ -53,7 +57,20 @@ final class RecordCommand {
       'event': parsed.event,
       'repo_path': parsed.repoPath,
     };
-    final adapterResult = _adapter.convert(payload);
+    late final Map<String, Object?> correlatedPayload;
+    try {
+      correlatedPayload = await _turnCorrelator.correlate(
+        payload: payload,
+        event: parsed.event,
+        dbPath: parsed.dbPath,
+        repoPath: parsed.repoPath,
+      );
+    } on FileSystemException catch (error) {
+      stderr?.writeln('Storage failure: ${error.message}');
+      return recordStorageFailureExitCode;
+    }
+
+    final adapterResult = _adapter.convert(correlatedPayload);
     if (adapterResult is ProviderAdapterFailure) {
       stderr?.writeln(adapterResult.errorMessage);
       return recordInvalidInputExitCode;

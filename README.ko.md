@@ -49,6 +49,8 @@ printf '%s\n' '{
 }' | dart run bin/prompttrace.dart record --event end --db "$PROMPTTRACE_DB" --repo "$PROMPTTRACE_REPO"
 ```
 
+CLI는 `session_id`를 provider 대화 id로 취급하고 내부 PromptTrace turn id를 생성합니다. 따라서 Claude Code의 한 대화 안에서 여러 번 프롬프트를 입력해도 각각 별도 세션으로 저장됩니다.
+
 데스크톱 앱을 실행합니다. 기본 DB는 PromptTrace 프로젝트 폴더의
 `.prompttrace/prompttrace.sqlite`입니다.
 

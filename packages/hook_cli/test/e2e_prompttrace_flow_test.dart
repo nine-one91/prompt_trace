@@ -53,7 +53,15 @@ void main() {
         final record = records.single;
 
         expect(records, hasLength(1));
-        expect(record.session.id, 'clean-session');
+        expect(record.session.id, startsWith('clean-session:'));
+        expect(
+          record.session.metadata,
+          containsPair('claude_session_id', 'clean-session'),
+        );
+        expect(
+          record.session.metadata,
+          containsPair('prompttrace_turn_id', record.session.id),
+        );
         expect(record.session.baselineDirty, isFalse);
         expect(record.result, isNotNull);
         expect(record.result!.changedFiles, contains('tracked.txt'));
@@ -96,7 +104,11 @@ void main() {
       final record = records.single;
 
       expect(records, hasLength(1));
-      expect(record.session.id, 'dirty-session');
+      expect(record.session.id, startsWith('dirty-session:'));
+      expect(
+        record.session.metadata,
+        containsPair('claude_session_id', 'dirty-session'),
+      );
       expect(record.session.baselineDirty, isTrue);
       expect(record.result, isNotNull);
       expect(record.result!.reliability, Reliability.low);
@@ -169,7 +181,11 @@ void main() {
       final record = records.single;
 
       expect(records, hasLength(1));
-      expect(record.session.id, 'replayed-session');
+      expect(record.session.id, startsWith('replayed-session:'));
+      expect(
+        record.session.metadata,
+        containsPair('claude_session_id', 'replayed-session'),
+      );
       expect(record.session.status, SessionStatus.completed);
       expect(record.result, isNotNull);
       expect(record.result!.gitDiff, contains('updated once'));

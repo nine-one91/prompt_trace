@@ -5,6 +5,7 @@
 .packages
 .pub/
 build/
+.prompttrace/
 
 # Flutter desktop generated dependency folders
 apps/desktop/linux/flutter/ephemeral/
