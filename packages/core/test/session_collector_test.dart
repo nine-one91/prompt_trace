@@ -29,6 +29,10 @@ void main() {
       SessionStatus status = SessionStatus.completed,
       String? errorMessage,
       String responseText = 'Implemented the requested collector changes.',
+      TokenUsage tokenUsage = const TokenUsage(
+        inputTokens: 128,
+        outputTokens: 64,
+      ),
     }) {
       return SessionEnded(
         sessionId: sessionId,
@@ -36,6 +40,7 @@ void main() {
         status: status,
         errorMessage: errorMessage,
         responseText: responseText,
+        tokenUsage: tokenUsage,
         occurredAt: endedAt,
         rawMetadata: const {'hook': 'session-end'},
       );
@@ -132,6 +137,8 @@ void main() {
         record.result!.responseText,
         'Implemented the requested collector changes.',
       );
+      expect(record.result!.tokenUsage.inputTokens, 128);
+      expect(record.result!.tokenUsage.outputTokens, 64);
       expect(record.review, isNotNull);
       expect(record.review!.status, ReviewStatus.completed);
     });

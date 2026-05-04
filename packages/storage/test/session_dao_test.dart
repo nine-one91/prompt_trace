@@ -94,6 +94,8 @@ void main() {
         record.result!.responseText,
         'Implemented the storage schema and DAO mapping.',
       );
+      expect(record.result!.tokenUsage.inputTokens, 256);
+      expect(record.result!.tokenUsage.outputTokens, 128);
       expect(record.result!.changedFiles, [
         'packages/storage/lib/storage.dart',
       ]);
@@ -283,6 +285,7 @@ SessionResult _buildResult({
     finalStatus: ' M packages/storage/lib/storage.dart',
     gitDiff: 'diff --git a/packages/storage/lib/storage.dart',
     responseText: 'Implemented the storage schema and DAO mapping.',
+    tokenUsage: const TokenUsage(inputTokens: 256, outputTokens: 128),
     changedFiles: const ['packages/storage/lib/storage.dart'],
     untrackedFiles: const ['packages/storage/test/session_dao_test.dart'],
     fileStats: const FileStats(added: 1, modified: 1, deleted: 0),

@@ -56,6 +56,8 @@ void main() {
           ended.responseText,
           'Added a focused empty-state widget test and verified it passes.',
         );
+        expect(ended.tokenUsage.inputTokens, 135);
+        expect(ended.tokenUsage.outputTokens, 42);
         expect(jsonEncode(ended.rawMetadata), contains('fixture-end'));
       },
     );

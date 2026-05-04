@@ -97,6 +97,8 @@ void _expectV1Schema(Database sqlite) {
     'id',
     'session_id',
     'response_text',
+    'input_tokens',
+    'output_tokens',
     'final_status',
     'git_diff',
     'changed_files_json',

@@ -16,6 +16,8 @@ final class ResultDao {
         id,
         session_id,
         response_text,
+        input_tokens,
+        output_tokens,
         final_status,
         git_diff,
         changed_files_json,
@@ -24,12 +26,14 @@ final class ResultDao {
         captured_commands_json,
         reliability,
         created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ''',
       [
         result.id,
         result.sessionId,
         result.responseText,
+        result.tokenUsage.inputTokens,
+        result.tokenUsage.outputTokens,
         result.finalStatus,
         result.gitDiff,
         encodeStringList(result.changedFiles),

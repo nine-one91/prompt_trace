@@ -51,6 +51,8 @@ final class ClaudeTurnCorrelator {
       'session_id': turnId,
       'claude_session_id': claudeSessionId,
       'prompttrace_turn_id': turnId,
+      if (existing?.startedAt != null)
+        'prompttrace_started_at': existing!.startedAt,
     };
   }
 
@@ -75,6 +77,7 @@ final class ClaudeTurnCorrelator {
       nextTurnIndex: nextTurnIndex + 1,
       startFingerprint: fingerprint,
       ended: false,
+      startedAt: _stringValue(payload['occurred_at']),
     );
 
     return turnId;
@@ -148,12 +151,14 @@ final class _TurnState {
     required this.nextTurnIndex,
     required this.startFingerprint,
     required this.ended,
+    this.startedAt,
   });
 
   final String currentTurnId;
   final int nextTurnIndex;
   final String startFingerprint;
   final bool ended;
+  final String? startedAt;
 
   _TurnState copyWith({bool? ended}) {
     return _TurnState(
@@ -161,6 +166,7 @@ final class _TurnState {
       nextTurnIndex: nextTurnIndex,
       startFingerprint: startFingerprint,
       ended: ended ?? this.ended,
+      startedAt: startedAt,
     );
   }
 
@@ -170,6 +176,7 @@ final class _TurnState {
       'next_turn_index': nextTurnIndex,
       'start_fingerprint': startFingerprint,
       'ended': ended,
+      'started_at': startedAt,
     };
   }
 
@@ -180,6 +187,7 @@ final class _TurnState {
         nextTurnIndex: 2,
         startFingerprint: '',
         ended: false,
+        startedAt: null,
       );
     }
 
@@ -191,6 +199,7 @@ final class _TurnState {
     final nextTurnIndex = value['next_turn_index'];
     final startFingerprint = _stringValue(value['start_fingerprint']);
     final ended = value['ended'];
+    final startedAt = _stringValue(value['started_at']);
 
     if (currentTurnId == null ||
         nextTurnIndex is! int ||
@@ -204,6 +213,7 @@ final class _TurnState {
       nextTurnIndex: nextTurnIndex,
       startFingerprint: startFingerprint,
       ended: ended,
+      startedAt: startedAt,
     );
   }
 }

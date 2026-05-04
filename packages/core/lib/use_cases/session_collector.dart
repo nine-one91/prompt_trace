@@ -86,6 +86,7 @@ final class SessionCollector {
         id: '${session.id}-result',
         sessionId: session.id,
         responseText: event.responseText,
+        tokenUsage: event.tokenUsage,
         finalStatus: await _gitRepository.statusShort(
           repoPath: session.repoPath,
         ),

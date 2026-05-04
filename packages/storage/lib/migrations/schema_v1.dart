@@ -12,6 +12,18 @@ void migrateToSchemaV1(Database sqlite) {
     column: 'response_text',
     definition: "TEXT NOT NULL DEFAULT ''",
   );
+  _addColumnIfMissing(
+    sqlite,
+    table: 'results',
+    column: 'input_tokens',
+    definition: 'INTEGER NOT NULL DEFAULT 0',
+  );
+  _addColumnIfMissing(
+    sqlite,
+    table: 'results',
+    column: 'output_tokens',
+    definition: 'INTEGER NOT NULL DEFAULT 0',
+  );
 
   sqlite.execute('PRAGMA user_version = 1');
 }
@@ -43,6 +55,8 @@ CREATE TABLE IF NOT EXISTS results (
   id TEXT PRIMARY KEY,
   session_id TEXT NOT NULL,
   response_text TEXT NOT NULL DEFAULT '',
+  input_tokens INTEGER NOT NULL DEFAULT 0,
+  output_tokens INTEGER NOT NULL DEFAULT 0,
   final_status TEXT NOT NULL,
   git_diff TEXT NOT NULL,
   changed_files_json TEXT NOT NULL DEFAULT '[]',

@@ -7,6 +7,7 @@ import 'package:prompt_trace_review/review.dart';
 import 'package:prompt_trace_storage/storage.dart';
 
 import '../claude_turn_correlator.dart';
+import '../claude_transcript_reader.dart';
 import '../hook_event_reader.dart';
 import 'usage.dart';
 
@@ -20,13 +21,16 @@ final class RecordCommand {
     HookEventReader reader = const HookEventReader(),
     ProviderAdapter adapter = const ClaudeCodeAdapter(),
     ClaudeTurnCorrelator turnCorrelator = const ClaudeTurnCorrelator(),
+    ClaudeTranscriptReader transcriptReader = const ClaudeTranscriptReader(),
   }) : _reader = reader,
        _adapter = adapter,
-       _turnCorrelator = turnCorrelator;
+       _turnCorrelator = turnCorrelator,
+       _transcriptReader = transcriptReader;
 
   final HookEventReader _reader;
   final ProviderAdapter _adapter;
   final ClaudeTurnCorrelator _turnCorrelator;
+  final ClaudeTranscriptReader _transcriptReader;
 
   Future<int> run({
     required List<String> arguments,
@@ -70,7 +74,11 @@ final class RecordCommand {
       return recordStorageFailureExitCode;
     }
 
-    final adapterResult = _adapter.convert(correlatedPayload);
+    final enrichedPayload = parsed.event == 'end'
+        ? await _transcriptReader.enrich(correlatedPayload)
+        : correlatedPayload;
+
+    final adapterResult = _adapter.convert(enrichedPayload);
     if (adapterResult is ProviderAdapterFailure) {
       stderr?.writeln(adapterResult.errorMessage);
       return recordInvalidInputExitCode;
