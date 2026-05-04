@@ -1,0 +1,12 @@
+{
+  "session_id": "claude-session-001",
+  "event": "start",
+  "prompt": "Add a focused widget test for the empty session list.",
+  "repo_path": "/tmp/prompttrace-fixture",
+  "model": "unknown",
+  "occurred_at": "2026-05-04T07:00:00.000Z",
+  "metadata": {
+    "provider_raw_event_name": "fixture-start",
+    "transcript_path": "/tmp/prompttrace-fixture/transcript.jsonl"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "session_id": "claude-session-001",
+  "event": "end",
+  "status": "completed",
+  "occurred_at": "2026-05-04T07:02:00.000Z",
+  "metadata": {
+    "provider_raw_event_name": "fixture-end",
+    "transcript_path": "/tmp/prompttrace-fixture/transcript.jsonl"
+  }
+}
