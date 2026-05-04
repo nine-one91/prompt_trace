@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prompt_trace_desktop/app.dart';
 
@@ -17,5 +19,28 @@ void main() {
     expect(find.text('Prompt'), findsOneWidget);
     expect(find.text('Result'), findsOneWidget);
     expect(find.text('AI Review'), findsOneWidget);
+  });
+
+  testWidgets('creates the project database on first launch', (tester) async {
+    final tempDir = Directory.systemTemp.createTempSync(
+      'prompttrace_first_launch_',
+    );
+    addTearDown(() {
+      if (tempDir.existsSync()) {
+        tempDir.deleteSync(recursive: true);
+      }
+    });
+    final databasePath = '${tempDir.path}/.prompttrace/prompttrace.sqlite';
+
+    await tester.pumpWidget(
+      PromptTraceApp(
+        databasePath: databasePath,
+        promptTraceRootPath: tempDir.path,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('No sessions yet.'), findsOneWidget);
+    expect(File(databasePath).existsSync(), isTrue);
   });
 }
