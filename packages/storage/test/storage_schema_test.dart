@@ -26,6 +26,25 @@ void main() {
       _expectV1Schema(database.sqlite);
     });
 
+    test('creates parent directories for a file-backed database', () {
+      final tempDir = Directory.systemTemp.createTempSync('prompt_trace_db_');
+      addTearDown(() => tempDir.deleteSync(recursive: true));
+
+      final databasePath = p.join(
+        tempDir.path,
+        '.prompttrace',
+        'prompttrace.sqlite',
+      );
+      expect(Directory(p.dirname(databasePath)).existsSync(), isFalse);
+
+      final database = PromptTraceDatabase.open(databasePath);
+      addTearDown(database.close);
+
+      expect(Directory(p.dirname(databasePath)).existsSync(), isTrue);
+      expect(File(databasePath).existsSync(), isTrue);
+      _expectV1Schema(database.sqlite);
+    });
+
     test('enables foreign keys for each opened connection', () {
       final database = PromptTraceDatabase.openInMemory();
       addTearDown(database.close);

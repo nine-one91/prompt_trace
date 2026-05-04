@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:sqlite3/sqlite3.dart';
 
 import '../migrations/schema_v1.dart';
@@ -8,6 +10,7 @@ final class PromptTraceDatabase {
   final Database sqlite;
 
   static PromptTraceDatabase open(String path) {
+    File(path).parent.createSync(recursive: true);
     return _open(sqlite3.open(path));
   }
 
