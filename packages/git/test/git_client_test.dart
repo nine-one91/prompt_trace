@@ -30,6 +30,21 @@ void main() {
       expect(branch.value, 'main');
     });
 
+    test('returns an unborn marker before the first commit exists', () async {
+      final emptyRepo = Directory.systemTemp.createTempSync(
+        'prompt_trace_git_empty_',
+      );
+      addTearDown(() => emptyRepo.deleteSync(recursive: true));
+      await _runGit(emptyRepo, ['init', '--initial-branch=main']);
+
+      final head = await client.headCommit(emptyRepo.path);
+      final branch = await client.currentBranch(emptyRepo.path);
+
+      expect(head, isA<GitCommandSuccess<String>>());
+      expect(head.value, GitClient.unbornHeadCommit);
+      expect(branch.value, 'main');
+    });
+
     test('collects status, tracked diff, and changed files', () async {
       File('${repo.path}/tracked.txt').writeAsStringSync('updated\n');
 
