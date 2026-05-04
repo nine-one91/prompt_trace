@@ -92,6 +92,46 @@ void main() {
       expect(exitCode, 3);
     });
 
+    test(
+      'records an initialized Git repository before its first commit',
+      () async {
+        final tempDir = Directory.systemTemp.createTempSync('prompttrace_cli_');
+        addTearDown(() => tempDir.deleteSync(recursive: true));
+        final repo = Directory('${tempDir.path}/repo')..createSync();
+        await _initGitRepoWithoutCommit(repo);
+        final dbPath = '${tempDir.path}/prompttrace.db';
+
+        await _expectRecordSuccess(
+          event: 'start',
+          dbPath: dbPath,
+          repoPath: repo.path,
+          payload: const {
+            'session_id': 'claude-session-empty',
+            'prompt': 'Record this empty repository.',
+          },
+        );
+        await _expectRecordSuccess(
+          event: 'end',
+          dbPath: dbPath,
+          repoPath: repo.path,
+          payload: const {
+            'session_id': 'claude-session-empty',
+            'status': 'completed',
+          },
+        );
+
+        final database = PromptTraceDatabase.open(dbPath);
+        addTearDown(database.close);
+        final records = await SqliteSessionRepository(database).listSessions();
+
+        expect(records, hasLength(1));
+        expect(records.single.session.baselineCommit, 'unborn');
+        expect(records.single.session.baselineDirty, isFalse);
+        expect(records.single.session.status, SessionStatus.completed);
+        expect(records.single.result, isNotNull);
+      },
+    );
+
     test('records each Claude prompt turn as a separate session', () async {
       final tempDir = Directory.systemTemp.createTempSync('prompttrace_cli_');
       addTearDown(() => tempDir.deleteSync(recursive: true));
@@ -222,12 +262,16 @@ Future<void> _expectRecordSuccess({
 }
 
 Future<void> _initGitRepo(Directory repo) async {
-  await _runGit(repo, ['init']);
-  await _runGit(repo, ['config', 'user.email', 'prompttrace@example.test']);
-  await _runGit(repo, ['config', 'user.name', 'PromptTrace']);
+  await _initGitRepoWithoutCommit(repo);
   File('${repo.path}/README.md').writeAsStringSync('fixture\n');
   await _runGit(repo, ['add', 'README.md']);
   await _runGit(repo, ['commit', '-m', 'Initial commit']);
+}
+
+Future<void> _initGitRepoWithoutCommit(Directory repo) async {
+  await _runGit(repo, ['init']);
+  await _runGit(repo, ['config', 'user.email', 'prompttrace@example.test']);
+  await _runGit(repo, ['config', 'user.name', 'PromptTrace']);
 }
 
 Future<void> _runGit(Directory repo, List<String> arguments) async {

@@ -43,8 +43,31 @@ final class GitCommandFailure<T> extends GitCommandResult<T> {
 final class GitClient {
   const GitClient();
 
-  Future<GitCommandResult<String>> headCommit(String repoPath) {
-    return _runString(repoPath, const ['rev-parse', 'HEAD']);
+  static const unbornHeadCommit = 'unborn';
+
+  Future<GitCommandResult<String>> headCommit(String repoPath) async {
+    final result = await _runString(repoPath, const [
+      'rev-parse',
+      '--verify',
+      'HEAD',
+    ]);
+    if (result is GitCommandSuccess<String>) {
+      return result;
+    }
+
+    if (!_isUnbornHeadError(result.errorMessage)) {
+      return result;
+    }
+
+    final workTree = await _runString(repoPath, const [
+      'rev-parse',
+      '--is-inside-work-tree',
+    ]);
+    if (workTree is GitCommandSuccess<String> && workTree.value == 'true') {
+      return const GitCommandSuccess(unbornHeadCommit);
+    }
+
+    return result;
   }
 
   Future<GitCommandResult<String>> currentBranch(String repoPath) {
@@ -194,4 +217,12 @@ List<String> _splitLines(String value) {
 
 String _trimTrailingLineEndings(String value) {
   return value.replaceFirst(RegExp(r'[\r\n]+$'), '');
+}
+
+bool _isUnbornHeadError(String message) {
+  final normalized = message.toLowerCase();
+
+  return normalized.contains('ambiguous argument') ||
+      normalized.contains('needed a single revision') ||
+      normalized.contains('unknown revision');
 }
