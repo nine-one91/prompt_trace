@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:prompt_trace_core/core.dart';
 
 import '../features/settings/hook_status.dart';
 import '../features/settings/settings_view.dart';
 import '../features/sessions/session_detail_view.dart';
+import '../features/sessions/session_list_controller.dart';
 import '../features/sessions/session_list_view.dart';
+import '../features/sessions/session_repository_provider.dart';
 import '../theme/prompt_trace_theme.dart';
 
 class PromptTraceShell extends StatefulWidget {
-  const PromptTraceShell({super.key});
+  const PromptTraceShell({super.key, this.databasePath});
 
   static const double _sidebarWidth = 220;
   static const double _sessionListWidth = 420;
+
+  final String? databasePath;
 
   @override
   State<PromptTraceShell> createState() => _PromptTraceShellState();
@@ -34,7 +39,12 @@ class _PromptTraceShellState extends State<PromptTraceShell> {
             width: 1,
             color: PromptTraceColors.borderDefault,
           ),
-          Expanded(child: _MainPane(selectedSection: _selectedSection)),
+          Expanded(
+            child: _MainPane(
+              selectedSection: _selectedSection,
+              databasePath: widget.databasePath,
+            ),
+          ),
         ],
       ),
     );
@@ -132,37 +142,158 @@ class _NavItem extends StatelessWidget {
 }
 
 class _MainPane extends StatelessWidget {
-  const _MainPane({required this.selectedSection});
+  const _MainPane({required this.selectedSection, this.databasePath});
 
   final _ShellSection selectedSection;
+  final String? databasePath;
 
   @override
   Widget build(BuildContext context) {
     return switch (selectedSection) {
-      _ShellSection.sessions => const _SessionWorkspace(),
+      _ShellSection.sessions => _SessionWorkspace(databasePath: databasePath),
       _ShellSection.reviews => const _ReviewsPlaceholder(),
       _ShellSection.settings => SettingsView(status: HookStatus.defaults()),
     };
   }
 }
 
-class _SessionWorkspace extends StatelessWidget {
-  const _SessionWorkspace();
+class _SessionWorkspace extends StatefulWidget {
+  const _SessionWorkspace({this.databasePath});
+
+  final String? databasePath;
+
+  @override
+  State<_SessionWorkspace> createState() => _SessionWorkspaceState();
+}
+
+class _SessionWorkspaceState extends State<_SessionWorkspace> {
+  SessionRepositoryHandle? _repositoryHandle;
+  SessionListController? _listController;
+  List<SessionRecord> _records = const <SessionRecord>[];
+  String? _selectedSessionId;
+
+  @override
+  void initState() {
+    super.initState();
+    _openRepository();
+  }
+
+  @override
+  void didUpdateWidget(_SessionWorkspace oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.databasePath != widget.databasePath) {
+      _closeRepository();
+      _records = const <SessionRecord>[];
+      _selectedSessionId = null;
+      _openRepository();
+    }
+  }
+
+  @override
+  void dispose() {
+    _closeRepository();
+    super.dispose();
+  }
+
+  void _openRepository() {
+    final databasePath = widget.databasePath;
+    if (databasePath == null) {
+      return;
+    }
+
+    _repositoryHandle = const SessionRepositoryProvider().open(
+      databasePath: databasePath,
+    );
+    _listController = SessionListController(
+      repository: _repositoryHandle!.repository,
+    )..addListener(_syncListState);
+    _loadSessions();
+  }
+
+  void _closeRepository() {
+    final controller = _listController;
+    if (controller != null) {
+      controller.removeListener(_syncListState);
+      controller.dispose();
+    }
+    _listController = null;
+    _repositoryHandle?.close();
+    _repositoryHandle = null;
+  }
+
+  Future<void> _loadSessions() async {
+    final controller = _listController;
+    if (controller == null) {
+      return;
+    }
+
+    await controller.load();
+    if (!mounted || controller.records.isEmpty) {
+      return;
+    }
+
+    if (controller.selectedSessionId == null) {
+      controller.selectSession(controller.records.first.session.id);
+    }
+  }
+
+  void _syncListState() {
+    final controller = _listController;
+    if (controller == null || !mounted) {
+      return;
+    }
+
+    setState(() {
+      _records = controller.records;
+      _selectedSessionId = controller.selectedSessionId;
+    });
+  }
+
+  void _selectSession(String sessionId) {
+    _listController?.selectSession(sessionId);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    return Row(
       children: [
-        _SessionListPane(),
-        VerticalDivider(width: 1, color: PromptTraceColors.borderDefault),
-        Expanded(child: _SessionDetailPane()),
+        _SessionListPane(
+          records: _records,
+          selectedSessionId: _selectedSessionId,
+          onSelectSession: _selectSession,
+        ),
+        const VerticalDivider(width: 1, color: PromptTraceColors.borderDefault),
+        Expanded(child: _SessionDetailPane(record: _selectedRecord)),
       ],
     );
+  }
+
+  SessionRecord? get _selectedRecord {
+    final selectedSessionId = _selectedSessionId;
+    if (selectedSessionId == null) {
+      return null;
+    }
+
+    for (final record in _records) {
+      if (record.session.id == selectedSessionId) {
+        return record;
+      }
+    }
+
+    return null;
   }
 }
 
 class _SessionListPane extends StatelessWidget {
-  const _SessionListPane();
+  const _SessionListPane({
+    required this.records,
+    required this.selectedSessionId,
+    required this.onSelectSession,
+  });
+
+  final List<SessionRecord> records;
+  final String? selectedSessionId;
+  final ValueChanged<String> onSelectSession;
 
   @override
   Widget build(BuildContext context) {
@@ -177,7 +308,13 @@ class _SessionListPane extends StatelessWidget {
             children: [
               Text('Sessions', style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 16),
-              const Expanded(child: SessionListView(records: [])),
+              Expanded(
+                child: SessionListView(
+                  records: records,
+                  selectedSessionId: selectedSessionId,
+                  onSelect: onSelectSession,
+                ),
+              ),
             ],
           ),
         ),
@@ -205,11 +342,13 @@ class _ReviewsPlaceholder extends StatelessWidget {
 }
 
 class _SessionDetailPane extends StatelessWidget {
-  const _SessionDetailPane();
+  const _SessionDetailPane({required this.record});
+
+  final SessionRecord? record;
 
   @override
   Widget build(BuildContext context) {
-    return const SessionDetailView();
+    return SessionDetailView(record: record);
   }
 }
 

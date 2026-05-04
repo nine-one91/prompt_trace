@@ -37,7 +37,6 @@ class SessionListView extends StatelessWidget {
               : SessionRow.tableWidth;
 
           return Scrollbar(
-            thumbVisibility: true,
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: SizedBox(
@@ -47,6 +46,7 @@ class SessionListView extends StatelessWidget {
                     const _SessionListHeader(),
                     Expanded(
                       child: ListView.builder(
+                        primary: false,
                         itemCount: records.length,
                         itemBuilder: (context, index) {
                           final record = records[index];

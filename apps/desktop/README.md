@@ -1,17 +1,35 @@
-# prompt_trace_desktop
+# PromptTrace Desktop
 
-A new Flutter project.
+Flutter desktop shell for reviewing recorded PromptTrace sessions.
 
-## Getting Started
+The app reads sessions from SQLite through `prompt_trace_storage`; the Hook CLI can write to the same database even when the app is closed.
 
-This project is a starting point for a Flutter application.
+## Run
 
-A few resources to get you started if this is your first Flutter project:
+Start the app with a local database path:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+flutter run -d macos --dart-define=PROMPTTRACE_DB=/tmp/prompttrace.sqlite
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Use the matching desktop target on Windows or Linux:
+
+```bash
+flutter run -d windows --dart-define=PROMPTTRACE_DB=C:\tmp\prompttrace.sqlite
+flutter run -d linux --dart-define=PROMPTTRACE_DB=/tmp/prompttrace.sqlite
+```
+
+If `PROMPTTRACE_DB` is omitted, the shell still opens but the session list uses the empty state.
+
+## Test
+
+```bash
+flutter test
+flutter test test/e2e_session_render_test.dart
+```
+
+The E2E-style widget test seeds a temporary SQLite database and verifies that the session list and detail panes render the stored prompt, diff, review, and reliability values.
+
+## Privacy
+
+The desktop app reads local SQLite data only. Prompt text, Git diff data, review output, and reliability metadata remain local by default.
