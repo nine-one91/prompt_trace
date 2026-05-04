@@ -4,6 +4,7 @@ import 'package:prompt_trace_core/core.dart';
 import '../features/settings/claude_settings_target_picker.dart';
 import '../features/settings/hook_status.dart';
 import '../features/settings/hook_status_controller.dart';
+import '../features/settings/prompt_trace_settings_store.dart';
 import '../features/settings/settings_view.dart';
 import '../features/sessions/session_detail_view.dart';
 import '../features/sessions/session_list_controller.dart';
@@ -199,6 +200,7 @@ class _SettingsWorkspaceState extends State<_SettingsWorkspace> {
       const ClaudeSettingsTargetPicker();
 
   late final String _promptTraceRootPath;
+  late final PromptTraceSettingsStore _settingsStore;
   late String _claudeSettingsPath;
   HookStatus? _status;
   var _installing = false;
@@ -210,10 +212,13 @@ class _SettingsWorkspaceState extends State<_SettingsWorkspace> {
     _promptTraceRootPath =
         widget.promptTraceRootPath ??
         HookStatusController.inferPromptTraceRootPath();
+    _settingsStore = PromptTraceSettingsStore(
+      promptTraceRootPath: _promptTraceRootPath,
+    );
     _claudeSettingsPath =
         widget.claudeSettingsPath ??
         '$_promptTraceRootPath/.claude/settings.local.json';
-    _refreshStatus();
+    _loadSettings();
   }
 
   HookStatusController _controller() {
@@ -242,19 +247,47 @@ class _SettingsWorkspaceState extends State<_SettingsWorkspace> {
     setState(() => _status = status);
   }
 
+  Future<void> _loadSettings() async {
+    final settings = await _settingsStore.load();
+    if (!mounted) {
+      return;
+    }
+
+    final savedClaudeSettingsPath = settings.claudeSettingsPath;
+    if (widget.claudeSettingsPath == null &&
+        savedClaudeSettingsPath != null &&
+        savedClaudeSettingsPath.isNotEmpty) {
+      setState(() => _claudeSettingsPath = savedClaudeSettingsPath);
+    }
+    await _refreshStatus();
+  }
+
   Future<void> _chooseClaudeSettingsTarget() async {
     final selectedPath = await _settingsTargetPicker.pick();
     if (!mounted || selectedPath == null) {
       return;
     }
 
+    final claudeSettingsPath =
+        HookStatusController.claudeSettingsPathForSelection(selectedPath);
     setState(() {
-      _claudeSettingsPath = HookStatusController.claudeSettingsPathForSelection(
-        selectedPath,
-      );
+      _claudeSettingsPath = claudeSettingsPath;
       _status = null;
       _installMessage = null;
     });
+
+    try {
+      await _settingsStore.save(
+        PromptTraceSettings(claudeSettingsPath: claudeSettingsPath),
+      );
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _installMessage = 'Save failed: $error');
+      return;
+    }
+
     await _refreshStatus();
   }
 

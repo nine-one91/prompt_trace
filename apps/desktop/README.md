@@ -22,8 +22,10 @@ flutter run -d windows
 flutter run -d linux
 ```
 
-To install Claude Code capture, open Settings, set `Claude settings path` to the
-target `.claude/settings.local.json`, then press `Install Claude Code Hook`.
+To install Claude Code capture, open Settings, press
+`Choose Claude Project or Settings`, select a Claude settings file, `.claude`
+folder, or project folder, then press `Install Claude Code Hook`. The selected
+path is saved in `.prompttrace/settings.json`.
 
 ## Test
 

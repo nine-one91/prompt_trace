@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prompt_trace_desktop/app.dart';
 import 'package:prompt_trace_desktop/features/settings/hook_status.dart';
@@ -88,6 +91,78 @@ void main() {
     expect(find.text('Hook CLI path'), findsOneWidget);
     expect(find.text('SQLite DB path'), findsOneWidget);
   });
+
+  testWidgets(
+    'shell persists Claude settings path across navigation and restart',
+    (tester) async {
+      final promptTraceRoot = Directory.systemTemp.createTempSync(
+        'prompttrace_settings_root_',
+      );
+      final targetProject = Directory('${promptTraceRoot.path}/target_project')
+        ..createSync();
+      final databasePath = '${promptTraceRoot.path}/prompttrace.sqlite';
+      final expectedSettingsPath =
+          '${targetProject.path}/.claude/settings.local.json';
+      const pickerChannel = MethodChannel('prompt_trace/settings_picker');
+
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(pickerChannel, (call) async {
+            expect(call.method, 'pickClaudeSettingsTarget');
+            return targetProject.path;
+          });
+      addTearDown(() {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(pickerChannel, null);
+        if (promptTraceRoot.existsSync()) {
+          promptTraceRoot.deleteSync(recursive: true);
+        }
+      });
+
+      await tester.pumpWidget(
+        PromptTraceApp(
+          databasePath: databasePath,
+          promptTraceRootPath: promptTraceRoot.path,
+        ),
+      );
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Choose Claude Project or Settings'));
+      await tester.pumpAndSettle();
+
+      final persistedSettings = File(
+        '${promptTraceRoot.path}/.prompttrace/settings.json',
+      );
+      await _pumpUntil(tester, persistedSettings.existsSync);
+
+      expect(find.text(expectedSettingsPath), findsOneWidget);
+      expect(persistedSettings.existsSync(), isTrue);
+      expect(
+        persistedSettings.readAsStringSync(),
+        contains(expectedSettingsPath),
+      );
+
+      await tester.tap(find.text('Sessions'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(expectedSettingsPath), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      await tester.pumpWidget(
+        PromptTraceApp(
+          databasePath: databasePath,
+          promptTraceRootPath: promptTraceRoot.path,
+        ),
+      );
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(expectedSettingsPath), findsOneWidget);
+    },
+  );
 }
 
 Widget _testApp(Widget child) {
@@ -95,4 +170,13 @@ Widget _testApp(Widget child) {
     theme: buildPromptTraceTheme(),
     home: Scaffold(body: SizedBox(width: 920, height: 720, child: child)),
   );
+}
+
+Future<void> _pumpUntil(WidgetTester tester, bool Function() condition) async {
+  for (var attempt = 0; attempt < 20; attempt += 1) {
+    if (condition()) {
+      return;
+    }
+    await tester.pump(const Duration(milliseconds: 25));
+  }
 }
