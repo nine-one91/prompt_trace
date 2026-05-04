@@ -142,6 +142,39 @@ void main() {
     );
   });
 
+  test('uses a selected Claude settings file as-is', () {
+    final settingsFile = File('${tempDir.path}/settings.local.json')
+      ..createSync();
+
+    expect(
+      HookStatusController.claudeSettingsPathForSelection(settingsFile.path),
+      settingsFile.path,
+    );
+  });
+
+  test('resolves a selected .claude folder to settings.local.json', () {
+    final claudeDirectory = Directory('${tempDir.path}/.claude')..createSync();
+
+    expect(
+      HookStatusController.claudeSettingsPathForSelection(
+        '${claudeDirectory.path}/',
+      ),
+      '${claudeDirectory.path}/settings.local.json',
+    );
+  });
+
+  test('resolves a selected project folder to local Claude settings', () {
+    final projectDirectory = Directory('${tempDir.path}/target_repo')
+      ..createSync();
+
+    expect(
+      HookStatusController.claudeSettingsPathForSelection(
+        projectDirectory.path,
+      ),
+      '${projectDirectory.path}/.claude/settings.local.json',
+    );
+  });
+
   test(
     'installs project Claude hooks that write to PromptTrace storage',
     () async {
