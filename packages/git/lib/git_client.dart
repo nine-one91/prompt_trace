@@ -123,6 +123,67 @@ final class GitClient {
   }
 }
 
+final class GitRepositoryException implements Exception {
+  const GitRepositoryException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+final class ProcessGitRepository implements GitRepository {
+  const ProcessGitRepository({GitClient client = const GitClient()})
+    : _client = client;
+
+  final GitClient _client;
+
+  @override
+  Future<String> currentBranch({required String repoPath}) {
+    return _value(_client.currentBranch(repoPath));
+  }
+
+  @override
+  Future<String> headCommit({required String repoPath}) {
+    return _value(_client.headCommit(repoPath));
+  }
+
+  @override
+  Future<String> statusShort({required String repoPath}) {
+    return _value(_client.statusShort(repoPath));
+  }
+
+  @override
+  Future<String> changedDiff({required String repoPath}) {
+    return _value(_client.changedDiff(repoPath));
+  }
+
+  @override
+  Future<List<String>> changedFiles({required String repoPath}) {
+    return _value(_client.changedFiles(repoPath));
+  }
+
+  @override
+  Future<List<String>> untrackedFiles({required String repoPath}) {
+    return _value(_client.untrackedFiles(repoPath));
+  }
+
+  @override
+  Future<FileStats> fileStats({required String repoPath}) {
+    return _value(_client.fileStats(repoPath));
+  }
+
+  static Future<T> _value<T>(Future<GitCommandResult<T>> future) async {
+    final result = await future;
+
+    if (result is GitCommandSuccess<T>) {
+      return result.value;
+    }
+
+    throw GitRepositoryException(result.errorMessage);
+  }
+}
+
 List<String> _splitLines(String value) {
   if (value.isEmpty) {
     return const [];

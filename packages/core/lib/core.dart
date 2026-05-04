@@ -15,3 +15,4 @@ export 'domain/session_status.dart';
 export 'repositories/git_repository.dart';
 export 'repositories/review_repository.dart';
 export 'repositories/session_repository.dart';
+export 'use_cases/session_collector.dart';
