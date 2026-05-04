@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../features/sessions/session_detail_view.dart';
 import '../features/sessions/session_list_view.dart';
 import '../theme/prompt_trace_theme.dart';
 
@@ -118,62 +119,6 @@ class _SessionDetailPane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: PromptTraceColors.bgSubtle,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: const [
-            Expanded(
-              child: Row(
-                children: [
-                  Expanded(child: _DetailSection(title: 'Prompt')),
-                  SizedBox(width: 16),
-                  Expanded(child: _DetailSection(title: 'Result')),
-                ],
-              ),
-            ),
-            SizedBox(height: 16),
-            _DetailSection(title: 'Metadata', height: 72),
-            SizedBox(height: 16),
-            _DetailSection(title: 'AI Review', height: 112),
-            SizedBox(height: 16),
-            _DetailSection(title: 'Prompt Suggestions', height: 96),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DetailSection extends StatelessWidget {
-  const _DetailSection({required this.title, this.height});
-
-  final String title;
-  final double? height;
-
-  @override
-  Widget build(BuildContext context) {
-    final content = DecoratedBox(
-      decoration: BoxDecoration(
-        color: PromptTraceColors.bgSurface,
-        border: Border.all(color: PromptTraceColors.borderMuted),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Align(
-          alignment: Alignment.topLeft,
-          child: Text(title, style: Theme.of(context).textTheme.titleMedium),
-        ),
-      ),
-    );
-
-    if (height == null) {
-      return content;
-    }
-
-    return SizedBox(height: height, child: content);
+    return const SessionDetailView();
   }
 }
