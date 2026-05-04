@@ -1,0 +1,65 @@
+import 'package:sqlite3/sqlite3.dart';
+
+void migrateToSchemaV1(Database sqlite) {
+  sqlite
+    ..execute(_createSessionsTable)
+    ..execute(_createResultsTable)
+    ..execute(_createReviewsTable)
+    ..execute('PRAGMA user_version = 1');
+}
+
+const _createSessionsTable = '''
+CREATE TABLE IF NOT EXISTS sessions (
+  id TEXT PRIMARY KEY,
+  provider TEXT NOT NULL,
+  model TEXT NOT NULL DEFAULT 'unknown',
+  prompt TEXT NOT NULL,
+  repo_path TEXT NOT NULL,
+  branch TEXT NOT NULL,
+  started_at TEXT NOT NULL,
+  ended_at TEXT,
+  latency_ms INTEGER,
+  status TEXT NOT NULL,
+  error_message TEXT,
+  baseline_commit TEXT NOT NULL,
+  baseline_status TEXT NOT NULL DEFAULT '',
+  baseline_dirty INTEGER NOT NULL CHECK (baseline_dirty IN (0, 1)),
+  metadata_json TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+''';
+
+const _createResultsTable = '''
+CREATE TABLE IF NOT EXISTS results (
+  id TEXT PRIMARY KEY,
+  session_id TEXT NOT NULL,
+  final_status TEXT NOT NULL,
+  git_diff TEXT NOT NULL,
+  changed_files_json TEXT NOT NULL DEFAULT '[]',
+  untracked_files_json TEXT NOT NULL DEFAULT '[]',
+  file_stats_json TEXT NOT NULL DEFAULT '{}',
+  captured_commands_json TEXT NOT NULL DEFAULT '[]',
+  reliability TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
+);
+''';
+
+const _createReviewsTable = '''
+CREATE TABLE IF NOT EXISTS reviews (
+  id TEXT PRIMARY KEY,
+  session_id TEXT NOT NULL,
+  requirement_score INTEGER,
+  risk_level TEXT,
+  summary TEXT NOT NULL DEFAULT '',
+  findings_json TEXT NOT NULL DEFAULT '[]',
+  missing_tests_json TEXT NOT NULL DEFAULT '[]',
+  prompt_suggestions_json TEXT NOT NULL DEFAULT '[]',
+  reviewer TEXT NOT NULL DEFAULT 'unknown',
+  review_status TEXT NOT NULL,
+  error_message TEXT,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
+);
+''';

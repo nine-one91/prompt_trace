@@ -8,8 +8,10 @@ environment:
   sdk: ^3.11.4
 
 dependencies:
+  path: ^1.9.1
   prompt_trace_core:
     path: ../core
+  sqlite3: ^3.3.1
 
 dev_dependencies:
   lints: ^6.0.0
