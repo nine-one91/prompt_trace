@@ -102,6 +102,80 @@ void main() {
       expect(record.result!.reliability, Reliability.low);
       expect(record.session.baselineStatus, contains('tracked.txt'));
     });
+
+    test('replayed start and end hook events are idempotent', () async {
+      final startPayload = const {
+        'session_id': 'replayed-session',
+        'prompt': 'Handle duplicate hook delivery.',
+        'model': 'sonnet',
+        'occurred_at': '2026-05-04T14:00:00.000Z',
+      };
+
+      final start = await _runCli([
+        'record',
+        '--event',
+        'start',
+        '--db',
+        dbPath,
+        '--repo',
+        repo.path,
+      ], startPayload);
+      expect(start.exitCode, 0, reason: start.stderr);
+
+      final replayedStart = await _runCli([
+        'record',
+        '--event',
+        'start',
+        '--db',
+        dbPath,
+        '--repo',
+        repo.path,
+      ], startPayload);
+      expect(replayedStart.exitCode, 0, reason: replayedStart.stderr);
+
+      File('${repo.path}/tracked.txt').writeAsStringSync('updated once\n');
+
+      final endPayload = const {
+        'session_id': 'replayed-session',
+        'status': 'completed',
+        'occurred_at': '2026-05-04T14:01:00.000Z',
+      };
+
+      final end = await _runCli([
+        'record',
+        '--event',
+        'end',
+        '--db',
+        dbPath,
+        '--repo',
+        repo.path,
+      ], endPayload);
+      expect(end.exitCode, 0, reason: end.stderr);
+
+      File('${repo.path}/tracked.txt').writeAsStringSync('updated twice\n');
+
+      final replayedEnd = await _runCli([
+        'record',
+        '--event',
+        'end',
+        '--db',
+        dbPath,
+        '--repo',
+        repo.path,
+      ], endPayload);
+      expect(replayedEnd.exitCode, 0, reason: replayedEnd.stderr);
+
+      final records = await _records(dbPath);
+      final record = records.single;
+
+      expect(records, hasLength(1));
+      expect(record.session.id, 'replayed-session');
+      expect(record.session.status, SessionStatus.completed);
+      expect(record.result, isNotNull);
+      expect(record.result!.gitDiff, contains('updated once'));
+      expect(record.result!.gitDiff, isNot(contains('updated twice')));
+      expect(record.review, isNotNull);
+    });
   });
 }
 

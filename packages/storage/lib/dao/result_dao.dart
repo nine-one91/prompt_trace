@@ -12,7 +12,7 @@ final class ResultDao {
   Future<void> insertResult(SessionResult result) async {
     _sqlite.execute(
       '''
-      INSERT INTO results (
+      INSERT OR IGNORE INTO results (
         id,
         session_id,
         final_status,

@@ -29,6 +29,11 @@ final class SessionCollector {
   }
 
   Future<void> _collectStart(SessionStarted event) async {
+    final existing = await _sessionRepository.findSessionById(event.sessionId);
+    if (existing != null) {
+      return;
+    }
+
     final branch = await _gitRepository.currentBranch(repoPath: event.repoPath);
     final baselineCommit = await _gitRepository.headCommit(
       repoPath: event.repoPath,
@@ -60,6 +65,9 @@ final class SessionCollector {
 
     if (session == null) {
       throw StateError('Session not found: ${event.sessionId}');
+    }
+    if (record?.result != null) {
+      return;
     }
 
     final endedSession = _copySession(

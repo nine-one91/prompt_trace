@@ -21,7 +21,7 @@ final class SessionDao {
 
     _sqlite.execute(
       '''
-      INSERT INTO sessions (
+      INSERT OR IGNORE INTO sessions (
         id,
         provider,
         model,

@@ -42,6 +42,24 @@ void main() {
       expect(row['updated_at'], '2026-05-04T07:00:00.000Z');
     });
 
+    test('duplicate Session insert keeps the first row', () async {
+      await sessionDao.insertSession(_buildSession());
+
+      await sessionDao.insertSession(
+        _buildSession(
+          startedAt: DateTime.utc(2026, 5, 4, 8),
+          status: SessionStatus.completed,
+          baselineDirty: true,
+        ),
+      );
+
+      final row = database.sqlite.select('SELECT * FROM sessions').single;
+      expect(row['started_at'], '2026-05-04T07:00:00.000Z');
+      expect(row['status'], 'running');
+      expect(row['baseline_status'], '');
+      expect(row['baseline_dirty'], 0);
+    });
+
     test('updates a Session to completed with endedAt and latencyMs', () async {
       await sessionDao.insertSession(_buildSession());
 
@@ -84,6 +102,28 @@ void main() {
       expect(record.review, isNull);
     });
 
+    test('duplicate Result insert keeps the first row', () async {
+      final session = _buildSession();
+
+      await sessionDao.insertSession(session);
+      await resultDao.insertResult(_buildResult(sessionId: session.id));
+      await resultDao.insertResult(
+        _buildResult(
+          id: 'result-1',
+          sessionId: session.id,
+          baselineDirty: true,
+        ),
+      );
+
+      final record = await sessionDao.findSessionById(session.id);
+
+      expect(record!.result, isNotNull);
+      expect(record.result!.reliability, Reliability.high);
+      expect(record.result!.changedFiles, [
+        'packages/storage/lib/storage.dart',
+      ]);
+    });
+
     test('inserts failed Review with errorMessage', () async {
       final session = _buildSession();
       final review = Review.failed(
@@ -105,6 +145,37 @@ void main() {
       expect(record!.review, isNotNull);
       expect(record.review!.status, ReviewStatus.failed);
       expect(record.review!.errorMessage, 'review engine timed out');
+    });
+
+    test('duplicate Review insert keeps the first row', () async {
+      final session = _buildSession();
+      final review = Review.completed(
+        id: 'review-1',
+        sessionId: session.id,
+        requirementScore: 90,
+        riskLevel: RiskLevel.low,
+        summary: 'Initial review.',
+        reviewer: 'rule-checks',
+        createdAt: DateTime.utc(2026, 5, 4, 7, 3),
+      );
+      final duplicateReview = Review.failed(
+        id: 'review-1',
+        sessionId: session.id,
+        errorMessage: 'duplicate replay',
+        reviewer: 'rule-checks',
+        createdAt: DateTime.utc(2026, 5, 4, 7, 4),
+      );
+
+      await sessionDao.insertSession(session);
+      await reviewDao.insertReview(review);
+      await reviewDao.insertReview(duplicateReview);
+
+      final record = await sessionDao.findSessionById(session.id);
+
+      expect(record!.review, isNotNull);
+      expect(record.review!.status, ReviewStatus.completed);
+      expect(record.review!.summary, 'Initial review.');
+      expect(record.review!.errorMessage, isNull);
     });
 
     test(

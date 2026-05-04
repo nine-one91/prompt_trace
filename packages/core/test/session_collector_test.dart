@@ -80,6 +80,32 @@ void main() {
       },
     );
 
+    test('duplicate start event keeps the first recorded baseline', () async {
+      git
+        ..branch = 'main'
+        ..headCommitValue = 'abc123'
+        ..baselineStatus = '';
+
+      await collector.collect(startEvent());
+
+      git
+        ..branch = 'duplicate-start'
+        ..headCommitValue = 'def456'
+        ..finalStatus = ' M packages/core/lib/duplicate.dart';
+
+      await collector.collect(startEvent());
+
+      final record = await sessions.findSessionById('claude-session-5');
+      final session = record!.session;
+
+      expect(session.branch, 'main');
+      expect(session.baselineCommit, 'abc123');
+      expect(session.baselineStatus, '');
+      expect(session.baselineDirty, isFalse);
+      expect(session.status, SessionStatus.running);
+      expect(record.result, isNull);
+    });
+
     test('end event updates Session and writes Result', () async {
       await collector.collect(startEvent());
 
@@ -101,6 +127,26 @@ void main() {
       expect(record.result!.fileStats.modified, 1);
       expect(record.result!.createdAt, endedAt);
       expect(record.review, isNotNull);
+      expect(record.review!.status, ReviewStatus.completed);
+    });
+
+    test('duplicate end event keeps the first recorded result', () async {
+      await collector.collect(startEvent());
+      await collector.collect(endEvent());
+
+      git
+        ..finalStatus = ' M packages/core/lib/duplicate_end.dart'
+        ..finalDiff =
+            'diff --git a/packages/core/lib/duplicate_end.dart b/packages/core/lib/duplicate_end.dart'
+        ..finalChangedFiles = const ['packages/core/lib/duplicate_end.dart'];
+
+      await collector.collect(endEvent());
+
+      final record = await sessions.findSessionById('claude-session-5');
+
+      expect(record!.session.status, SessionStatus.completed);
+      expect(record.result!.finalStatus, ' M packages/core/lib/core.dart');
+      expect(record.result!.changedFiles, ['packages/core/lib/core.dart']);
       expect(record.review!.status, ReviewStatus.completed);
     });
 

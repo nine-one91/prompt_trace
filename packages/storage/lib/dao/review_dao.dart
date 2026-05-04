@@ -12,7 +12,7 @@ final class ReviewDao {
   Future<void> insertReview(Review review) async {
     _sqlite.execute(
       '''
-      INSERT INTO reviews (
+      INSERT OR IGNORE INTO reviews (
         id,
         session_id,
         requirement_score,
