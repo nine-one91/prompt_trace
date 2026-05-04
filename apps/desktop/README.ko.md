@@ -6,20 +6,23 @@
 
 ## 실행
 
-로컬 데이터베이스 경로를 지정해 앱을 실행합니다.
+앱을 실행합니다.
 
 ```bash
-flutter run -d macos --dart-define=PROMPTTRACE_DB=/tmp/prompttrace.sqlite
+flutter run -d macos
 ```
+
+기본 SQLite 경로는 `<prompt_trace>/.prompttrace/prompttrace.sqlite`입니다.
+직접 지정하려면 `--dart-define=PROMPTTRACE_DB=/path/to/prompttrace.sqlite`를 사용할 수 있습니다.
 
 Windows 또는 Linux에서는 해당 데스크톱 target을 사용합니다.
 
 ```bash
-flutter run -d windows --dart-define=PROMPTTRACE_DB=C:\tmp\prompttrace.sqlite
-flutter run -d linux --dart-define=PROMPTTRACE_DB=/tmp/prompttrace.sqlite
+flutter run -d windows
+flutter run -d linux
 ```
 
-`PROMPTTRACE_DB`를 생략해도 shell은 열립니다. 이 경우 세션 목록은 empty state를 표시합니다.
+Claude Code capture를 설치하려면 Settings 화면에서 `Claude settings path`를 대상 `.claude/settings.local.json`으로 지정한 뒤 `Install Claude Code Hook` 버튼을 누릅니다.
 
 ## 테스트
 

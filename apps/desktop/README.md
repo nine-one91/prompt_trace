@@ -6,20 +6,24 @@ The app reads sessions from SQLite through `prompt_trace_storage`; the Hook CLI 
 
 ## Run
 
-Start the app with a local database path:
+Start the app:
 
 ```bash
-flutter run -d macos --dart-define=PROMPTTRACE_DB=/tmp/prompttrace.sqlite
+flutter run -d macos
 ```
+
+The default SQLite path is `<prompt_trace>/.prompttrace/prompttrace.sqlite`.
+You can override it with `--dart-define=PROMPTTRACE_DB=/path/to/prompttrace.sqlite`.
 
 Use the matching desktop target on Windows or Linux:
 
 ```bash
-flutter run -d windows --dart-define=PROMPTTRACE_DB=C:\tmp\prompttrace.sqlite
-flutter run -d linux --dart-define=PROMPTTRACE_DB=/tmp/prompttrace.sqlite
+flutter run -d windows
+flutter run -d linux
 ```
 
-If `PROMPTTRACE_DB` is omitted, the shell still opens but the session list uses the empty state.
+To install Claude Code capture, open Settings, set `Claude settings path` to the
+target `.claude/settings.local.json`, then press `Install Claude Code Hook`.
 
 ## Test
 

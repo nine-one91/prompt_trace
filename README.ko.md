@@ -49,14 +49,17 @@ printf '%s\n' '{
 }' | dart run bin/prompttrace.dart record --event end --db "$PROMPTTRACE_DB" --repo "$PROMPTTRACE_REPO"
 ```
 
-같은 데이터베이스를 바라보도록 데스크톱 앱을 실행합니다.
+데스크톱 앱을 실행합니다. 기본 DB는 PromptTrace 프로젝트 폴더의
+`.prompttrace/prompttrace.sqlite`입니다.
 
 ```bash
 cd apps/desktop
-flutter run -d macos --dart-define=PROMPTTRACE_DB="$PROMPTTRACE_DB"
+flutter run -d macos
 ```
 
-Windows 또는 Linux에서는 해당 데스크톱 target에 맞게 `-d windows` 또는 `-d linux`를 사용합니다.
+Windows 또는 Linux에서는 해당 데스크톱 target에 맞게 `-d windows` 또는 `-d linux`를 사용합니다. DB 경로를 직접 지정하고 싶으면 `--dart-define=PROMPTTRACE_DB=/path/to/prompttrace.sqlite`를 사용할 수 있습니다.
+
+Claude Code와 연결하려면 앱의 Settings 화면에서 `Claude settings path`를 원하는 위치로 수정한 뒤 `Install Claude Code Hook` 버튼을 누릅니다. 생성된 hook은 `$CLAUDE_PROJECT_DIR`의 Git 정보를 수집하고, 세션 데이터는 PromptTrace 프로젝트 DB에 저장합니다.
 
 ## 검증
 

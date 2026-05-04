@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:prompt_trace_core/core.dart';
 
 import '../features/settings/hook_status.dart';
+import '../features/settings/hook_status_controller.dart';
 import '../features/settings/settings_view.dart';
 import '../features/sessions/session_detail_view.dart';
 import '../features/sessions/session_list_controller.dart';
@@ -10,12 +11,19 @@ import '../features/sessions/session_repository_provider.dart';
 import '../theme/prompt_trace_theme.dart';
 
 class PromptTraceShell extends StatefulWidget {
-  const PromptTraceShell({super.key, this.databasePath});
+  const PromptTraceShell({
+    super.key,
+    this.databasePath,
+    this.promptTraceRootPath,
+    this.claudeSettingsPath,
+  });
 
   static const double _sidebarWidth = 220;
   static const double _sessionListWidth = 420;
 
   final String? databasePath;
+  final String? promptTraceRootPath;
+  final String? claudeSettingsPath;
 
   @override
   State<PromptTraceShell> createState() => _PromptTraceShellState();
@@ -43,6 +51,8 @@ class _PromptTraceShellState extends State<PromptTraceShell> {
             child: _MainPane(
               selectedSection: _selectedSection,
               databasePath: widget.databasePath,
+              promptTraceRootPath: widget.promptTraceRootPath,
+              claudeSettingsPath: widget.claudeSettingsPath,
             ),
           ),
         ],
@@ -142,18 +152,142 @@ class _NavItem extends StatelessWidget {
 }
 
 class _MainPane extends StatelessWidget {
-  const _MainPane({required this.selectedSection, this.databasePath});
+  const _MainPane({
+    required this.selectedSection,
+    this.databasePath,
+    this.promptTraceRootPath,
+    this.claudeSettingsPath,
+  });
 
   final _ShellSection selectedSection;
   final String? databasePath;
+  final String? promptTraceRootPath;
+  final String? claudeSettingsPath;
 
   @override
   Widget build(BuildContext context) {
     return switch (selectedSection) {
       _ShellSection.sessions => _SessionWorkspace(databasePath: databasePath),
       _ShellSection.reviews => const _ReviewsPlaceholder(),
-      _ShellSection.settings => SettingsView(status: HookStatus.defaults()),
+      _ShellSection.settings => _SettingsWorkspace(
+        databasePath: databasePath,
+        promptTraceRootPath: promptTraceRootPath,
+        claudeSettingsPath: claudeSettingsPath,
+      ),
     };
+  }
+}
+
+class _SettingsWorkspace extends StatefulWidget {
+  const _SettingsWorkspace({
+    this.databasePath,
+    this.promptTraceRootPath,
+    this.claudeSettingsPath,
+  });
+
+  final String? databasePath;
+  final String? promptTraceRootPath;
+  final String? claudeSettingsPath;
+
+  @override
+  State<_SettingsWorkspace> createState() => _SettingsWorkspaceState();
+}
+
+class _SettingsWorkspaceState extends State<_SettingsWorkspace> {
+  late final String _promptTraceRootPath;
+  late String _claudeSettingsPath;
+  HookStatus? _status;
+  var _installing = false;
+  String? _installMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _promptTraceRootPath =
+        widget.promptTraceRootPath ??
+        HookStatusController.inferPromptTraceRootPath();
+    _claudeSettingsPath =
+        widget.claudeSettingsPath ??
+        '$_promptTraceRootPath/.claude/settings.local.json';
+    _refreshStatus();
+  }
+
+  HookStatusController _controller() {
+    final controller = HookStatusController.forPromptTraceProject(
+      promptTraceRootPath: _promptTraceRootPath,
+      claudeSettingsPath: _claudeSettingsPath,
+    );
+    final databasePath = widget.databasePath;
+    if (databasePath == null || databasePath == controller.sqliteDbPath) {
+      return controller;
+    }
+
+    return HookStatusController(
+      hookCliPath: controller.hookCliPath,
+      sqliteDbPath: databasePath,
+      claudeSettingsPath: _claudeSettingsPath,
+    );
+  }
+
+  Future<void> _refreshStatus() async {
+    final status = await _controller().check();
+    if (!mounted) {
+      return;
+    }
+
+    setState(() => _status = status);
+  }
+
+  void _updateClaudeSettingsPath(String value) {
+    _claudeSettingsPath = value;
+    _installMessage = null;
+  }
+
+  Future<void> _installHook() async {
+    setState(() {
+      _installing = true;
+      _installMessage = null;
+    });
+
+    try {
+      final status = await _controller().install();
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _status = status;
+        _installMessage = 'Claude Code hook installed.';
+      });
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _installMessage = 'Install failed: $error');
+    } finally {
+      if (mounted) {
+        setState(() => _installing = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final status =
+        _status ??
+        HookStatus(
+          claudeHookState: ClaudeHookState.notInstalled,
+          hookCliPath: _controller().hookCliPath,
+          sqliteDbPath: _controller().sqliteDbPath,
+          claudeSettingsPath: _claudeSettingsPath,
+        );
+
+    return SettingsView(
+      status: status,
+      onClaudeSettingsPathChanged: _updateClaudeSettingsPath,
+      onInstallHook: _installHook,
+      installing: _installing,
+      installMessage: _installMessage,
+    );
   }
 }
 

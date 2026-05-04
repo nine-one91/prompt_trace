@@ -49,14 +49,22 @@ printf '%s\n' '{
 }' | dart run bin/prompttrace.dart record --event end --db "$PROMPTTRACE_DB" --repo "$PROMPTTRACE_REPO"
 ```
 
-Run the desktop app against the same database:
+Run the desktop app. By default it uses the PromptTrace project database at
+`.prompttrace/prompttrace.sqlite`:
 
 ```bash
 cd apps/desktop
-flutter run -d macos --dart-define=PROMPTTRACE_DB="$PROMPTTRACE_DB"
+flutter run -d macos
 ```
 
-Use `-d windows` or `-d linux` on those desktop targets.
+Use `-d windows` or `-d linux` on those desktop targets. You can still override
+the database path with `--dart-define=PROMPTTRACE_DB=/path/to/prompttrace.sqlite`.
+
+To connect Claude Code from the app, open Settings, edit `Claude settings path`
+if you want a project-local `.claude/settings.local.json`, then press
+`Install Claude Code Hook`. The generated hooks record Git data from
+`$CLAUDE_PROJECT_DIR` while storing sessions in the PromptTrace project
+database.
 
 ## Verification
 

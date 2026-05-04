@@ -4,9 +4,16 @@ import 'shell/prompt_trace_shell.dart';
 import 'theme/prompt_trace_theme.dart';
 
 class PromptTraceApp extends StatelessWidget {
-  const PromptTraceApp({super.key, this.databasePath});
+  const PromptTraceApp({
+    super.key,
+    this.databasePath,
+    this.promptTraceRootPath,
+    this.claudeSettingsPath,
+  });
 
   final String? databasePath;
+  final String? promptTraceRootPath;
+  final String? claudeSettingsPath;
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +21,11 @@ class PromptTraceApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'PromptTrace',
       theme: buildPromptTraceTheme(),
-      home: PromptTraceShell(databasePath: databasePath),
+      home: PromptTraceShell(
+        databasePath: databasePath,
+        promptTraceRootPath: promptTraceRootPath,
+        claudeSettingsPath: claudeSettingsPath,
+      ),
     );
   }
 }

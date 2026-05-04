@@ -109,6 +109,97 @@ void main() {
     expect(status.claudeHookInstalled, isFalse);
     expect(status.configuredHookCommand, contains(otherCliPath));
   });
+
+  test('derives PromptTrace-owned storage paths from project root', () {
+    final controller = HookStatusController.forPromptTraceProject(
+      promptTraceRootPath: tempDir.path,
+      claudeSettingsPath: _settingsPath(tempDir),
+    );
+
+    expect(
+      controller.hookCliPath,
+      '${tempDir.path}/packages/hook_cli/bin/prompttrace.dart',
+    );
+    expect(
+      controller.sqliteDbPath,
+      '${tempDir.path}/.prompttrace/prompttrace.sqlite',
+    );
+  });
+
+  test('infers PromptTrace project root from nested app launch paths', () {
+    File('${tempDir.path}/pubspec.yaml').writeAsStringSync('name: test');
+    Directory('${tempDir.path}/packages/hook_cli').createSync(recursive: true);
+    final nestedLaunchDirectory = Directory(
+      '${tempDir.path}/apps/desktop/build/macos/Build/Products/Debug/'
+      'prompt_trace_desktop.app/Contents/MacOS',
+    )..createSync(recursive: true);
+
+    expect(
+      HookStatusController.inferPromptTraceRootPath(
+        fromPath: nestedLaunchDirectory.path,
+      ),
+      tempDir.path,
+    );
+  });
+
+  test(
+    'installs project Claude hooks that write to PromptTrace storage',
+    () async {
+      final promptTraceRoot = Directory('${tempDir.path}/prompt_trace')
+        ..createSync();
+      final cliPath =
+          '${promptTraceRoot.path}/packages/hook_cli/bin/prompttrace.dart';
+      File(cliPath)
+        ..createSync(recursive: true)
+        ..writeAsStringSync('void main() {}');
+      final targetProject = Directory('${tempDir.path}/target_repo')
+        ..createSync();
+      final settingsPath = '${targetProject.path}/.claude/settings.local.json';
+
+      final status = await HookStatusController.forPromptTraceProject(
+        promptTraceRootPath: promptTraceRoot.path,
+        claudeSettingsPath: settingsPath,
+      ).install();
+
+      final startScript = File(
+        '${targetProject.path}/.claude/hooks/prompttrace-start.sh',
+      );
+      final endScript = File(
+        '${targetProject.path}/.claude/hooks/prompttrace-end.sh',
+      );
+      final settingsText = File(settingsPath).readAsStringSync();
+      final startScriptText = startScript.readAsStringSync();
+      final endScriptText = endScript.readAsStringSync();
+
+      expect(status.claudeHookState, ClaudeHookState.installed);
+      expect(File(settingsPath).existsSync(), isTrue);
+      expect(startScript.existsSync(), isTrue);
+      expect(endScript.existsSync(), isTrue);
+      expect(settingsText, contains('UserPromptSubmit'));
+      expect(settingsText, contains('Stop'));
+      expect(settingsText, contains('prompttrace-start.sh'));
+      expect(settingsText, contains('prompttrace-end.sh'));
+      expect(
+        startScriptText,
+        contains('CLI_DIR="${promptTraceRoot.path}/packages/hook_cli"'),
+      );
+      expect(
+        startScriptText,
+        contains(
+          'DB="${promptTraceRoot.path}/.prompttrace/prompttrace.sqlite"',
+        ),
+      );
+      expect(
+        startScriptText,
+        contains(r'git -C "$REPO" rev-parse --verify HEAD'),
+      );
+      expect(endScriptText, contains('record --event end'));
+      expect(
+        Directory('${promptTraceRoot.path}/.prompttrace').existsSync(),
+        isTrue,
+      );
+    },
+  );
 }
 
 String _writeCli(Directory tempDir) {

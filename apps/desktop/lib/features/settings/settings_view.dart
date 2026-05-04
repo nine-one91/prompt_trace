@@ -3,13 +3,56 @@ import 'package:flutter/material.dart';
 import '../../theme/prompt_trace_theme.dart';
 import 'hook_status.dart';
 
-class SettingsView extends StatelessWidget {
-  const SettingsView({required this.status, super.key});
+class SettingsView extends StatefulWidget {
+  const SettingsView({
+    required this.status,
+    required this.onClaudeSettingsPathChanged,
+    required this.onInstallHook,
+    this.installing = false,
+    this.installMessage,
+    super.key,
+  });
 
   final HookStatus status;
+  final ValueChanged<String>? onClaudeSettingsPathChanged;
+  final Future<void> Function()? onInstallHook;
+  final bool installing;
+  final String? installMessage;
+
+  @override
+  State<SettingsView> createState() => _SettingsViewState();
+}
+
+class _SettingsViewState extends State<SettingsView> {
+  late final TextEditingController _claudeSettingsController;
+
+  @override
+  void initState() {
+    super.initState();
+    _claudeSettingsController = TextEditingController(
+      text: widget.status.claudeSettingsPath,
+    );
+  }
+
+  @override
+  void didUpdateWidget(SettingsView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.status.claudeSettingsPath !=
+            widget.status.claudeSettingsPath &&
+        _claudeSettingsController.text != widget.status.claudeSettingsPath) {
+      _claudeSettingsController.text = widget.status.claudeSettingsPath;
+    }
+  }
+
+  @override
+  void dispose() {
+    _claudeSettingsController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final status = widget.status;
     return ColoredBox(
       color: PromptTraceColors.bgSubtle,
       child: SingleChildScrollView(
@@ -34,9 +77,15 @@ class SettingsView extends StatelessWidget {
                     label: 'Hook CLI path',
                     value: status.hookCliPath,
                   ),
-                  _SettingsRow(
+                  _SettingsEditablePathRow(
                     label: 'Claude settings path',
-                    value: status.claudeSettingsPath,
+                    controller: _claudeSettingsController,
+                    onChanged: widget.onClaudeSettingsPathChanged,
+                  ),
+                  _InstallHookRow(
+                    installing: widget.installing,
+                    onInstallHook: widget.onInstallHook,
+                    message: widget.installMessage,
                   ),
                 ],
               ),
@@ -156,6 +205,86 @@ class _SettingsRow extends StatelessWidget {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SettingsEditablePathRow extends StatelessWidget {
+  const _SettingsEditablePathRow({
+    required this.label,
+    required this.controller,
+    required this.onChanged,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 180,
+            child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
+          ),
+          Expanded(
+            child: TextField(
+              controller: controller,
+              onChanged: onChanged,
+              decoration: const InputDecoration(
+                isDense: true,
+                border: OutlineInputBorder(),
+              ),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: PromptTraceColors.textPrimary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InstallHookRow extends StatelessWidget {
+  const _InstallHookRow({
+    required this.installing,
+    required this.onInstallHook,
+    required this.message,
+  });
+
+  final bool installing;
+  final Future<void> Function()? onInstallHook;
+  final String? message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 4, left: 180),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FilledButton.icon(
+            onPressed: installing || onInstallHook == null
+                ? null
+                : () {
+                    onInstallHook!();
+                  },
+            icon: const Icon(Icons.build, size: 18),
+            label: Text(
+              installing ? 'Installing...' : 'Install Claude Code Hook',
+            ),
+          ),
+          if (message != null) ...[
+            const SizedBox(height: 8),
+            Text(message!, style: Theme.of(context).textTheme.labelMedium),
+          ],
         ],
       ),
     );
