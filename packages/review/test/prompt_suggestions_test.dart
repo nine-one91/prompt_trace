@@ -53,5 +53,14 @@ void main() {
         contains('Define completion criteria for when the task is done.'),
       );
     });
+
+    test('can generate Korean suggestions', () {
+      final result = const PromptSuggestions(
+        language: ReviewLanguage.korean,
+      ).generate('fix it');
+
+      expect(result, contains('기대 동작과 현재 실패 상황을 명확히 설명하세요.'));
+      expect(result, contains('테스트나 명령어 같은 명시적인 검증 단계를 추가하세요.'));
+    });
   });
 }

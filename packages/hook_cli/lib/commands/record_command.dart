@@ -91,7 +91,9 @@ final class RecordCommand {
       final collector = SessionCollector(
         sessionRepository: sessionRepository,
         gitRepository: const ProcessGitRepository(),
-        reviewRepository: const RuleBasedReviewRepository(),
+        reviewRepository: const RuleBasedReviewRepository(
+          language: ReviewLanguage.korean,
+        ),
       );
       final event = adapterResult.event!;
 

@@ -85,6 +85,20 @@ diff --git a/lib/payment/checkout.dart b/lib/payment/checkout.dart
       );
       expect(review.riskLevel, RiskLevel.medium);
     });
+
+    test('can produce Korean review text and suggestions', () {
+      final review = const ReviewEngine(
+        language: ReviewLanguage.korean,
+      ).review(session: _session(), result: _result());
+
+      expect(review.summary, contains('변경 파일 2개'));
+      expect(review.findings.single.title, '낮은 신뢰도의 베이스라인');
+      expect(review.missingTests, ['변경된 프로덕션 파일에 대한 테스트를 추가하거나 업데이트하세요.']);
+      expect(
+        review.promptSuggestions,
+        contains('테스트나 명령어 같은 명시적인 검증 단계를 추가하세요.'),
+      );
+    });
   });
 
   group('RuleBasedReviewRepository', () {

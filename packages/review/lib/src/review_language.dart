@@ -1,0 +1,1 @@
+enum ReviewLanguage { english, korean }
