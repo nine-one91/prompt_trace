@@ -60,11 +60,12 @@ flutter run -d macos
 Use `-d windows` or `-d linux` on those desktop targets. You can still override
 the database path with `--dart-define=PROMPTTRACE_DB=/path/to/prompttrace.sqlite`.
 
-To connect Claude Code from the app, open Settings, edit `Claude settings path`
-if you want a project-local `.claude/settings.local.json`, then press
-`Install Claude Code Hook`. The generated hooks record Git data from
-`$CLAUDE_PROJECT_DIR` while storing sessions in the PromptTrace project
-database.
+To connect Claude Code from the app, open Settings, press
+`Choose Claude Project or Settings`, select a Claude settings file, `.claude`
+folder, or project folder, then press `Install Claude Code Hook`. The selected
+path is persisted in `.prompttrace/settings.json`. The generated hooks record
+Git data from `$CLAUDE_PROJECT_DIR` while storing sessions in the PromptTrace
+project database.
 
 ## Verification
 

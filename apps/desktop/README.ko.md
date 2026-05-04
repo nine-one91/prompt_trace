@@ -22,7 +22,7 @@ flutter run -d windows
 flutter run -d linux
 ```
 
-Claude Code capture를 설치하려면 Settings 화면에서 `Claude settings path`를 대상 `.claude/settings.local.json`으로 지정한 뒤 `Install Claude Code Hook` 버튼을 누릅니다.
+Claude Code capture를 설치하려면 Settings 화면에서 `Choose Claude Project or Settings` 버튼을 눌러 Claude settings 파일, `.claude` 폴더, 또는 프로젝트 폴더를 선택한 뒤 `Install Claude Code Hook` 버튼을 누릅니다. 선택한 경로는 `.prompttrace/settings.json`에 저장됩니다.
 
 ## 테스트
 

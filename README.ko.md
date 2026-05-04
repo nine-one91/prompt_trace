@@ -59,7 +59,7 @@ flutter run -d macos
 
 Windows 또는 Linux에서는 해당 데스크톱 target에 맞게 `-d windows` 또는 `-d linux`를 사용합니다. DB 경로를 직접 지정하고 싶으면 `--dart-define=PROMPTTRACE_DB=/path/to/prompttrace.sqlite`를 사용할 수 있습니다.
 
-Claude Code와 연결하려면 앱의 Settings 화면에서 `Claude settings path`를 원하는 위치로 수정한 뒤 `Install Claude Code Hook` 버튼을 누릅니다. 생성된 hook은 `$CLAUDE_PROJECT_DIR`의 Git 정보를 수집하고, 세션 데이터는 PromptTrace 프로젝트 DB에 저장합니다.
+Claude Code와 연결하려면 앱의 Settings 화면에서 `Choose Claude Project or Settings` 버튼을 눌러 Claude settings 파일, `.claude` 폴더, 또는 프로젝트 폴더를 선택한 뒤 `Install Claude Code Hook` 버튼을 누릅니다. 선택한 경로는 `.prompttrace/settings.json`에 저장되어 앱을 다시 실행해도 유지됩니다. 생성된 hook은 `$CLAUDE_PROJECT_DIR`의 Git 정보를 수집하고, 세션 데이터는 PromptTrace 프로젝트 DB에 저장합니다.
 
 ## 검증
 
