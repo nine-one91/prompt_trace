@@ -172,6 +172,11 @@ void main() {
       expect(records.single.result!.responseText, 'Final response.');
       expect(records.single.result!.tokenUsage.inputTokens, 158);
       expect(records.single.result!.tokenUsage.outputTokens, 30);
+      expect(records.single.review!.summary, contains('변경 파일'));
+      expect(
+        records.single.review!.promptSuggestions,
+        contains('테스트나 명령어 같은 명시적인 검증 단계를 추가하세요.'),
+      );
     });
 
     test('records each Claude prompt turn as a separate session', () async {
