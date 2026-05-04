@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../features/sessions/session_list_empty_state.dart';
+import '../features/sessions/session_list_view.dart';
 import '../theme/prompt_trace_theme.dart';
 
 class PromptTraceShell extends StatelessWidget {
@@ -104,7 +104,7 @@ class _SessionListPane extends StatelessWidget {
             children: [
               Text('Sessions', style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 16),
-              const Expanded(child: SessionListEmptyState()),
+              const Expanded(child: SessionListView(records: [])),
             ],
           ),
         ),
