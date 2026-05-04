@@ -1,0 +1,16 @@
+name: prompt_trace_storage
+description: SQLite schema, DAO, and migrations for PromptTrace.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.11.4
+
+dependencies:
+  prompt_trace_core:
+    path: ../core
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.15

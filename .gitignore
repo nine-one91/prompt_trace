@@ -1,0 +1,16 @@
+.DS_Store
+
+# Dart / Flutter
+.dart_tool/
+.packages
+.pub/
+build/
+
+# Flutter desktop generated dependency folders
+apps/desktop/linux/flutter/ephemeral/
+apps/desktop/macos/Flutter/ephemeral/
+apps/desktop/windows/flutter/ephemeral/
+
+# IDE
+.idea/
+.vscode/

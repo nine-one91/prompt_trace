@@ -1,0 +1,19 @@
+name: prompt_trace
+description: Local-first Flutter desktop app and Dart package workspace for PromptTrace.
+publish_to: none
+
+environment:
+  sdk: ^3.11.4
+
+workspace:
+  - apps/desktop
+  - packages/core
+  - packages/storage
+  - packages/git
+  - packages/providers
+  - packages/review
+  - packages/hook_cli
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.15

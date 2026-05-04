@@ -1,0 +1,26 @@
+name: prompt_trace_hook_cli
+description: Dart executable called by Claude Code hooks to record PromptTrace sessions.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.11.4
+
+dependencies:
+  prompt_trace_core:
+    path: ../core
+  prompt_trace_git:
+    path: ../git
+  prompt_trace_providers:
+    path: ../providers
+  prompt_trace_review:
+    path: ../review
+  prompt_trace_storage:
+    path: ../storage
+
+dev_dependencies:
+  lints: ^6.0.0
+
+executables:
+  prompttrace: prompttrace

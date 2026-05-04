@@ -1,0 +1,1 @@
+enum Reliability { high, low }

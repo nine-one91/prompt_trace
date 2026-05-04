@@ -1,0 +1,4 @@
+interface:
+  display_name: "Careful Coding"
+  short_description: "Avoid overengineering and verify code changes"
+  default_prompt: "Use $careful-coding to implement this change with minimal, verified edits."
