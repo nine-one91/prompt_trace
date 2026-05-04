@@ -49,6 +49,10 @@ printf '%s\n' '{
 }' | dart run bin/prompttrace.dart record --event end --db "$PROMPTTRACE_DB" --repo "$PROMPTTRACE_REPO"
 ```
 
+The CLI treats `session_id` as the provider conversation id and creates a
+PromptTrace turn id internally, so multiple prompts in one Claude Code
+conversation are stored as separate sessions.
+
 Run the desktop app. By default it uses the PromptTrace project database at
 `.prompttrace/prompttrace.sqlite`:
 

@@ -16,6 +16,8 @@ prompttrace record --event <start|end> --db <path> --repo <path>
 
 The CLI reads one JSON payload from stdin. `--event` supplies the standard PromptTrace event type, and `--repo` supplies the Git repository path.
 
+For Claude Code hooks, `session_id` is the Claude conversation id. PromptTrace stores each user prompt turn as its own session by generating an internal turn id and preserving the original Claude id in session metadata. The turn correlation state is stored beside the SQLite file in `claude_turns.json`.
+
 ## Record A Start Event
 
 ```bash

@@ -16,6 +16,8 @@ prompttrace record --event <start|end> --db <path> --repo <path>
 
 CLI는 stdin에서 JSON payload 하나를 읽습니다. `--event`는 표준 PromptTrace 이벤트 타입을 지정하고, `--repo`는 Git 저장소 경로를 지정합니다.
 
+Claude Code hook에서는 `session_id`가 Claude 대화 id입니다. PromptTrace는 사용자 프롬프트 턴마다 내부 turn id를 생성해 별도 세션으로 저장하고, 원래 Claude id는 세션 metadata에 보존합니다. 턴 연결 상태는 SQLite 파일 옆의 `claude_turns.json`에 저장됩니다.
+
 ## 시작 이벤트 기록
 
 ```bash

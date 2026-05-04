@@ -64,12 +64,20 @@ void main() {
         final database = PromptTraceDatabase.open(dbPath);
         addTearDown(database.close);
 
-        final record = await SessionDao(
-          database,
-        ).findSessionById('claude-session-cli-1');
+        final records = await SessionDao(database).listRecentSessions();
+        final record = records.single;
 
         expect(record, isNotNull);
-        expect(record!.session.status, SessionStatus.completed);
+        expect(record.session.id, startsWith('claude-session-cli-1:'));
+        expect(
+          record.session.metadata,
+          containsPair('claude_session_id', 'claude-session-cli-1'),
+        );
+        expect(
+          record.session.metadata,
+          containsPair('prompttrace_turn_id', record.session.id),
+        );
+        expect(record.session.status, SessionStatus.completed);
         expect(record.session.repoPath, repo.path);
         expect(record.session.latencyMs, 60000);
         expect(record.session.baselineDirty, isFalse);
