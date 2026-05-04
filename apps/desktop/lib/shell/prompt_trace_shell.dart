@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:prompt_trace_core/core.dart';
 
+import '../features/settings/claude_settings_target_picker.dart';
 import '../features/settings/hook_status.dart';
 import '../features/settings/hook_status_controller.dart';
 import '../features/settings/settings_view.dart';
@@ -194,6 +195,9 @@ class _SettingsWorkspace extends StatefulWidget {
 }
 
 class _SettingsWorkspaceState extends State<_SettingsWorkspace> {
+  final ClaudeSettingsTargetPicker _settingsTargetPicker =
+      const ClaudeSettingsTargetPicker();
+
   late final String _promptTraceRootPath;
   late String _claudeSettingsPath;
   HookStatus? _status;
@@ -238,9 +242,20 @@ class _SettingsWorkspaceState extends State<_SettingsWorkspace> {
     setState(() => _status = status);
   }
 
-  void _updateClaudeSettingsPath(String value) {
-    _claudeSettingsPath = value;
-    _installMessage = null;
+  Future<void> _chooseClaudeSettingsTarget() async {
+    final selectedPath = await _settingsTargetPicker.pick();
+    if (!mounted || selectedPath == null) {
+      return;
+    }
+
+    setState(() {
+      _claudeSettingsPath = HookStatusController.claudeSettingsPathForSelection(
+        selectedPath,
+      );
+      _status = null;
+      _installMessage = null;
+    });
+    await _refreshStatus();
   }
 
   Future<void> _installHook() async {
@@ -283,7 +298,7 @@ class _SettingsWorkspaceState extends State<_SettingsWorkspace> {
 
     return SettingsView(
       status: status,
-      onClaudeSettingsPathChanged: _updateClaudeSettingsPath,
+      onChooseClaudeSettingsTarget: _chooseClaudeSettingsTarget,
       onInstallHook: _installHook,
       installing: _installing,
       installMessage: _installMessage,

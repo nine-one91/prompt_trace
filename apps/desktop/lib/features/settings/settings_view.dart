@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import '../../theme/prompt_trace_theme.dart';
 import 'hook_status.dart';
 
-class SettingsView extends StatefulWidget {
+class SettingsView extends StatelessWidget {
   const SettingsView({
     required this.status,
-    required this.onClaudeSettingsPathChanged,
+    required this.onChooseClaudeSettingsTarget,
     required this.onInstallHook,
     this.installing = false,
     this.installMessage,
@@ -14,45 +14,14 @@ class SettingsView extends StatefulWidget {
   });
 
   final HookStatus status;
-  final ValueChanged<String>? onClaudeSettingsPathChanged;
+  final Future<void> Function()? onChooseClaudeSettingsTarget;
   final Future<void> Function()? onInstallHook;
   final bool installing;
   final String? installMessage;
 
   @override
-  State<SettingsView> createState() => _SettingsViewState();
-}
-
-class _SettingsViewState extends State<SettingsView> {
-  late final TextEditingController _claudeSettingsController;
-
-  @override
-  void initState() {
-    super.initState();
-    _claudeSettingsController = TextEditingController(
-      text: widget.status.claudeSettingsPath,
-    );
-  }
-
-  @override
-  void didUpdateWidget(SettingsView oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.status.claudeSettingsPath !=
-            widget.status.claudeSettingsPath &&
-        _claudeSettingsController.text != widget.status.claudeSettingsPath) {
-      _claudeSettingsController.text = widget.status.claudeSettingsPath;
-    }
-  }
-
-  @override
-  void dispose() {
-    _claudeSettingsController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final status = widget.status;
+    final status = this.status;
     return ColoredBox(
       color: PromptTraceColors.bgSubtle,
       child: SingleChildScrollView(
@@ -77,15 +46,15 @@ class _SettingsViewState extends State<SettingsView> {
                     label: 'Hook CLI path',
                     value: status.hookCliPath,
                   ),
-                  _SettingsEditablePathRow(
+                  _SettingsPathPickerRow(
                     label: 'Claude settings path',
-                    controller: _claudeSettingsController,
-                    onChanged: widget.onClaudeSettingsPathChanged,
+                    value: status.claudeSettingsPath,
+                    onChoose: onChooseClaudeSettingsTarget,
                   ),
                   _InstallHookRow(
-                    installing: widget.installing,
-                    onInstallHook: widget.onInstallHook,
-                    message: widget.installMessage,
+                    installing: installing,
+                    onInstallHook: onInstallHook,
+                    message: installMessage,
                   ),
                 ],
               ),
@@ -211,16 +180,16 @@ class _SettingsRow extends StatelessWidget {
   }
 }
 
-class _SettingsEditablePathRow extends StatelessWidget {
-  const _SettingsEditablePathRow({
+class _SettingsPathPickerRow extends StatelessWidget {
+  const _SettingsPathPickerRow({
     required this.label,
-    required this.controller,
-    required this.onChanged,
+    required this.value,
+    required this.onChoose,
   });
 
   final String label;
-  final TextEditingController controller;
-  final ValueChanged<String>? onChanged;
+  final String value;
+  final Future<void> Function()? onChoose;
 
   @override
   Widget build(BuildContext context) {
@@ -234,16 +203,26 @@ class _SettingsEditablePathRow extends StatelessWidget {
             child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
           ),
           Expanded(
-            child: TextField(
-              controller: controller,
-              onChanged: onChanged,
-              decoration: const InputDecoration(
-                isDense: true,
-                border: OutlineInputBorder(),
-              ),
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: PromptTraceColors.textPrimary,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SelectableText(
+                  value,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: PromptTraceColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: onChoose == null
+                      ? null
+                      : () async {
+                          await onChoose!();
+                        },
+                  icon: const Icon(Icons.folder_open, size: 18),
+                  label: const Text('Choose Claude Project or Settings'),
+                ),
+              ],
             ),
           ),
         ],
@@ -273,8 +252,8 @@ class _InstallHookRow extends StatelessWidget {
           FilledButton.icon(
             onPressed: installing || onInstallHook == null
                 ? null
-                : () {
-                    onInstallHook!();
+                : () async {
+                    await onInstallHook!();
                   },
             icon: const Icon(Icons.build, size: 18),
             label: Text(

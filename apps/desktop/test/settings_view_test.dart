@@ -20,7 +20,7 @@ void main() {
             reviewEngineName: 'Rule-based diff review',
             externalLlmEnabled: false,
           ),
-          onClaudeSettingsPathChanged: null,
+          onChooseClaudeSettingsTarget: null,
           onInstallHook: null,
         ),
       ),
@@ -30,9 +30,10 @@ void main() {
     expect(find.text('Claude Code Hook'), findsOneWidget);
     expect(find.text('Not installed'), findsOneWidget);
     expect(find.text('Install Claude Code Hook'), findsOneWidget);
+    expect(find.text('Choose Claude Project or Settings'), findsOneWidget);
     expect(find.text('Hook CLI path'), findsOneWidget);
     expect(find.text('/usr/local/bin/prompttrace'), findsOneWidget);
-    expect(find.byType(TextField), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
     expect(find.text('SQLite DB path'), findsOneWidget);
     expect(
       find.text('/Users/nain/.prompttrace/prompttrace.sqlite'),
@@ -44,40 +45,39 @@ void main() {
     expect(find.text('Disabled'), findsOneWidget);
   });
 
-  testWidgets(
-    'settings lets users edit Claude settings path and install hook',
-    (tester) async {
-      String? changedPath;
-      var installCount = 0;
+  testWidgets('settings lets users choose Claude target and install hook', (
+    tester,
+  ) async {
+    var chooseCount = 0;
+    var installCount = 0;
 
-      await tester.pumpWidget(
-        _testApp(
-          SettingsView(
-            status: const HookStatus(
-              claudeHookState: ClaudeHookState.notInstalled,
-              hookCliPath: '/usr/local/bin/prompttrace',
-              sqliteDbPath: '/prompt_trace/.prompttrace/prompttrace.sqlite',
-              claudeSettingsPath: '/target/.claude/settings.local.json',
-            ),
-            onClaudeSettingsPathChanged: (value) => changedPath = value,
-            onInstallHook: () async {
-              installCount += 1;
-            },
+    await tester.pumpWidget(
+      _testApp(
+        SettingsView(
+          status: const HookStatus(
+            claudeHookState: ClaudeHookState.notInstalled,
+            hookCliPath: '/usr/local/bin/prompttrace',
+            sqliteDbPath: '/prompt_trace/.prompttrace/prompttrace.sqlite',
+            claudeSettingsPath: '/target/.claude/settings.local.json',
           ),
+          onChooseClaudeSettingsTarget: () async {
+            chooseCount += 1;
+          },
+          onInstallHook: () async {
+            installCount += 1;
+          },
         ),
-      );
+      ),
+    );
 
-      await tester.enterText(
-        find.byType(TextField),
-        '/other/.claude/settings.local.json',
-      );
-      await tester.tap(find.text('Install Claude Code Hook'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('Choose Claude Project or Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Install Claude Code Hook'));
+    await tester.pumpAndSettle();
 
-      expect(changedPath, '/other/.claude/settings.local.json');
-      expect(installCount, 1);
-    },
-  );
+    expect(chooseCount, 1);
+    expect(installCount, 1);
+  });
 
   testWidgets('shell can navigate to settings', (tester) async {
     await tester.pumpWidget(const PromptTraceApp());

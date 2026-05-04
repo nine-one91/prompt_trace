@@ -55,6 +55,21 @@ final class HookStatusController {
     return Directory(fromPath ?? Directory.current.path).path;
   }
 
+  static String claudeSettingsPathForSelection(String selectedPath) {
+    final normalized = _withoutTrailingSlash(selectedPath);
+    final entityType = FileSystemEntity.typeSync(normalized);
+
+    if (entityType == FileSystemEntityType.file) {
+      return normalized;
+    }
+
+    if (_lastPathSegment(normalized) == '.claude') {
+      return '$normalized/settings.local.json';
+    }
+
+    return '$normalized/.claude/settings.local.json';
+  }
+
   Future<HookStatus> check() async {
     final cliExists = await File(hookCliPath).exists();
     final configuredHookCommand = await _configuredHookCommand();
@@ -350,6 +365,11 @@ String _withoutTrailingSlash(String value) {
   }
 
   return value;
+}
+
+String _lastPathSegment(String value) {
+  final parts = _withoutTrailingSlash(value).split(RegExp(r'[/\\]+'));
+  return parts.isEmpty ? value : parts.last;
 }
 
 String _escapeForDoubleQuotedShell(String value) {
