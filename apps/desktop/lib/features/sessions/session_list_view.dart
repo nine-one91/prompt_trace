@@ -5,7 +5,7 @@ import '../../theme/prompt_trace_theme.dart';
 import 'session_list_empty_state.dart';
 import 'session_row.dart';
 
-class SessionListView extends StatelessWidget {
+class SessionListView extends StatefulWidget {
   const SessionListView({
     required this.records,
     this.selectedSessionId,
@@ -18,8 +18,27 @@ class SessionListView extends StatelessWidget {
   final ValueChanged<String>? onSelect;
 
   @override
+  State<SessionListView> createState() => _SessionListViewState();
+}
+
+class _SessionListViewState extends State<SessionListView> {
+  late final ScrollController _horizontalScrollController;
+
+  @override
+  void initState() {
+    super.initState();
+    _horizontalScrollController = ScrollController();
+  }
+
+  @override
+  void dispose() {
+    _horizontalScrollController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (records.isEmpty) {
+    if (widget.records.isEmpty) {
       return const SessionListEmptyState();
     }
 
@@ -37,7 +56,9 @@ class SessionListView extends StatelessWidget {
               : SessionRow.tableWidth;
 
           return Scrollbar(
+            controller: _horizontalScrollController,
             child: SingleChildScrollView(
+              controller: _horizontalScrollController,
               scrollDirection: Axis.horizontal,
               child: SizedBox(
                 width: tableWidth,
@@ -47,13 +68,14 @@ class SessionListView extends StatelessWidget {
                     Expanded(
                       child: ListView.builder(
                         primary: false,
-                        itemCount: records.length,
+                        itemCount: widget.records.length,
                         itemBuilder: (context, index) {
-                          final record = records[index];
+                          final record = widget.records[index];
                           return SessionRow(
                             record: record,
-                            selected: selectedSessionId == record.session.id,
-                            onSelect: onSelect,
+                            selected:
+                                widget.selectedSessionId == record.session.id,
+                            onSelect: widget.onSelect,
                           );
                         },
                       ),

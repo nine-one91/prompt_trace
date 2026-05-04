@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/prompt_trace_theme.dart';
 
-class DiffViewer extends StatelessWidget {
+class DiffViewer extends StatefulWidget {
   const DiffViewer({
     required this.diffText,
     this.untrackedFiles = const <String>[],
@@ -15,9 +15,28 @@ class DiffViewer extends StatelessWidget {
   final int maxRenderableLines;
 
   @override
+  State<DiffViewer> createState() => _DiffViewerState();
+}
+
+class _DiffViewerState extends State<DiffViewer> {
+  late final ScrollController _verticalScrollController;
+
+  @override
+  void initState() {
+    super.initState();
+    _verticalScrollController = ScrollController();
+  }
+
+  @override
+  void dispose() {
+    _verticalScrollController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final document = _DiffDocument.parse(diffText);
-    final isLargeDiff = document.totalLineCount > maxRenderableLines;
+    final document = _DiffDocument.parse(widget.diffText);
+    final isLargeDiff = document.totalLineCount > widget.maxRenderableLines;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -26,7 +45,9 @@ class DiffViewer extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
       ),
       child: Scrollbar(
+        controller: _verticalScrollController,
         child: SingleChildScrollView(
+          controller: _verticalScrollController,
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: ConstrainedBox(
@@ -36,8 +57,8 @@ class DiffViewer extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (untrackedFiles.isNotEmpty)
-                      _UntrackedFiles(files: untrackedFiles),
+                    if (widget.untrackedFiles.isNotEmpty)
+                      _UntrackedFiles(files: widget.untrackedFiles),
                     if (document.files.isEmpty && !isLargeDiff)
                       const _EmptyDiff()
                     else if (isLargeDiff)

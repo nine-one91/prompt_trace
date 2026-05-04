@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prompt_trace_desktop/features/sessions/diff_viewer.dart';
@@ -56,11 +58,33 @@ void main() {
       expect(find.text('Large diff omitted.'), findsOneWidget);
     },
   );
+
+  testWidgets('scrollbar stays attached while hovered', (tester) async {
+    await tester.pumpWidget(_testApp(DiffViewer(diffText: _longDiff())));
+
+    final scrollbar = tester.widget<Scrollbar>(_explicitScrollbarFinder());
+    expect(scrollbar.controller, isNotNull);
+    expect(scrollbar.controller!.hasClients, isTrue);
+
+    final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    final scrollbarBounds = tester.getRect(_explicitScrollbarFinder());
+    await gesture.addPointer(location: const Offset(-20, -20));
+    await gesture.moveTo(scrollbarBounds.centerRight + const Offset(-2, 0));
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+  });
+}
+
+Finder _explicitScrollbarFinder() {
+  return find.byWidgetPredicate(
+    (widget) => widget is Scrollbar && widget.child is SingleChildScrollView,
+  );
 }
 
 Widget _testApp(Widget child) {
   return MaterialApp(
-    theme: buildPromptTraceTheme(),
+    theme: buildPromptTraceTheme().copyWith(platform: TargetPlatform.macOS),
     home: Scaffold(body: SizedBox(width: 720, height: 420, child: child)),
   );
 }
@@ -72,3 +96,14 @@ diff --git a/apps/desktop/lib/main.dart b/apps/desktop/lib/main.dart
 -void main() {}
 +void main() => runApp(const PromptTraceApp());
 ''';
+
+String _longDiff() {
+  final lines = StringBuffer('''
+diff --git a/apps/desktop/lib/main.dart b/apps/desktop/lib/main.dart
+@@ -1,1 +1,80 @@
+''');
+  for (var index = 0; index < 80; index += 1) {
+    lines.writeln('+line $index');
+  }
+  return lines.toString();
+}

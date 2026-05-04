@@ -66,6 +66,24 @@ void main() {
     expect(tester.getSize(find.byKey(rowKey)).height, defaultHeight);
   });
 
+  testWidgets('scrollbar stays attached while hovered', (tester) async {
+    await tester.pumpWidget(
+      _testApp(SessionListView(records: _records(16), onSelect: (_) {})),
+    );
+
+    final scrollbar = tester.widget<Scrollbar>(_explicitScrollbarFinder());
+    expect(scrollbar.controller, isNotNull);
+    expect(scrollbar.controller!.hasClients, isTrue);
+
+    final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    final scrollbarBounds = tester.getRect(_explicitScrollbarFinder());
+    await gesture.addPointer(location: const Offset(-20, -20));
+    await gesture.moveTo(scrollbarBounds.bottomCenter + const Offset(0, -2));
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('dirty baseline displays low confidence text', (tester) async {
     await tester.pumpWidget(
       _testApp(
@@ -91,9 +109,15 @@ void main() {
   });
 }
 
+Finder _explicitScrollbarFinder() {
+  return find.byWidgetPredicate(
+    (widget) => widget is Scrollbar && widget.child is SingleChildScrollView,
+  );
+}
+
 Widget _testApp(Widget child) {
   return MaterialApp(
-    theme: buildPromptTraceTheme(),
+    theme: buildPromptTraceTheme().copyWith(platform: TargetPlatform.macOS),
     home: Scaffold(body: SizedBox(width: 640, height: 360, child: child)),
   );
 }
@@ -102,7 +126,25 @@ SessionRecord _record({
   bool baselineDirty = false,
   Reliability reliability = Reliability.high,
 }) {
-  const sessionId = 'session-1';
+  return _recordWithId(
+    'session-1',
+    baselineDirty: baselineDirty,
+    reliability: reliability,
+  );
+}
+
+List<SessionRecord> _records(int count) {
+  return [
+    for (var index = 0; index < count; index += 1)
+      _recordWithId('session-$index'),
+  ];
+}
+
+SessionRecord _recordWithId(
+  String sessionId, {
+  bool baselineDirty = false,
+  Reliability reliability = Reliability.high,
+}) {
   return SessionRecord(
     session: Session(
       id: sessionId,
