@@ -132,6 +132,48 @@ void main() {
       },
     );
 
+    test('records Claude transcript response text and token usage', () async {
+      final tempDir = Directory.systemTemp.createTempSync('prompttrace_cli_');
+      addTearDown(() => tempDir.deleteSync(recursive: true));
+      final repo = Directory('${tempDir.path}/repo')..createSync();
+      await _initGitRepo(repo);
+      final transcript = File('${tempDir.path}/claude-session.jsonl');
+      _writeTranscript(transcript);
+      final dbPath = '${tempDir.path}/prompttrace.db';
+
+      await _expectRecordSuccess(
+        event: 'start',
+        dbPath: dbPath,
+        repoPath: repo.path,
+        payload: {
+          'session_id': 'claude-session-usage',
+          'transcript_path': transcript.path,
+          'prompt': 'Capture transcript usage.',
+          'occurred_at': '2026-05-04T07:00:30.000Z',
+        },
+      );
+      await _expectRecordSuccess(
+        event: 'end',
+        dbPath: dbPath,
+        repoPath: repo.path,
+        payload: {
+          'session_id': 'claude-session-usage',
+          'transcript_path': transcript.path,
+          'status': 'completed',
+          'occurred_at': '2026-05-04T07:02:00.000Z',
+        },
+      );
+
+      final database = PromptTraceDatabase.open(dbPath);
+      addTearDown(database.close);
+      final records = await SqliteSessionRepository(database).listSessions();
+
+      expect(records, hasLength(1));
+      expect(records.single.result!.responseText, 'Final response.');
+      expect(records.single.result!.tokenUsage.inputTokens, 158);
+      expect(records.single.result!.tokenUsage.outputTokens, 30);
+    });
+
     test('records each Claude prompt turn as a separate session', () async {
       final tempDir = Directory.systemTemp.createTempSync('prompttrace_cli_');
       addTearDown(() => tempDir.deleteSync(recursive: true));
@@ -272,6 +314,51 @@ Future<void> _initGitRepoWithoutCommit(Directory repo) async {
   await _runGit(repo, ['init']);
   await _runGit(repo, ['config', 'user.email', 'prompttrace@example.test']);
   await _runGit(repo, ['config', 'user.name', 'PromptTrace']);
+}
+
+void _writeTranscript(File transcript) {
+  final rows = [
+    {
+      'type': 'assistant',
+      'timestamp': '2026-05-04T07:00:00.000Z',
+      'message': {
+        'id': 'old-message',
+        'content': [
+          {'type': 'text', 'text': 'Previous response.'},
+        ],
+        'usage': {'input_tokens': 1, 'output_tokens': 1},
+      },
+    },
+    {
+      'type': 'assistant',
+      'timestamp': '2026-05-04T07:01:00.000Z',
+      'message': {
+        'id': 'turn-message-1',
+        'content': [
+          {'type': 'text', 'text': 'Intermediate response.'},
+        ],
+        'usage': {
+          'input_tokens': 100,
+          'cache_creation_input_tokens': 5,
+          'cache_read_input_tokens': 3,
+          'output_tokens': 20,
+        },
+      },
+    },
+    {
+      'type': 'assistant',
+      'timestamp': '2026-05-04T07:01:30.000Z',
+      'message': {
+        'id': 'turn-message-2',
+        'content': [
+          {'type': 'text', 'text': 'Final response.'},
+        ],
+        'usage': {'input_tokens': 50, 'output_tokens': 10},
+      },
+    },
+  ];
+
+  transcript.writeAsStringSync(rows.map(jsonEncode).join('\n'));
 }
 
 Future<void> _runGit(Directory repo, List<String> arguments) async {

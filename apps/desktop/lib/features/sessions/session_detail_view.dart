@@ -149,6 +149,7 @@ class _MetadataPanel extends StatelessWidget {
     final fileCount =
         (result?.changedFiles.length ?? 0) +
         (result?.untrackedFiles.length ?? 0);
+    final tokenUsage = result?.tokenUsage ?? const TokenUsage();
 
     return _PanelFrame(
       child: Column(
@@ -173,6 +174,14 @@ class _MetadataPanel extends StatelessWidget {
                     : 'Clean baseline',
               ),
               _MetadataItem(label: 'Files', value: _formatFileCount(fileCount)),
+              _MetadataItem(
+                label: 'Input Tokens',
+                value: _formatTokenCount(tokenUsage.inputTokens),
+              ),
+              _MetadataItem(
+                label: 'Output Tokens',
+                value: _formatTokenCount(tokenUsage.outputTokens),
+              ),
               _MetadataItem(
                 label: 'Reliability',
                 valueWidget: ReliabilityIndicator(reliability: reliability),
@@ -215,6 +224,10 @@ class _MetadataPanel extends StatelessWidget {
 
   String _formatFileCount(int fileCount) {
     return fileCount == 1 ? '1 changed file' : '$fileCount changed files';
+  }
+
+  String _formatTokenCount(int tokens) {
+    return tokens == 0 ? '--' : tokens.toString();
   }
 }
 

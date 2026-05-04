@@ -31,6 +31,10 @@ void main() {
       expect(find.text('Clean baseline'), findsOneWidget);
       expect(find.text('2 changed files'), findsOneWidget);
       expect(find.text('High confidence'), findsOneWidget);
+      expect(find.text('Input Tokens'), findsOneWidget);
+      expect(find.text('128'), findsOneWidget);
+      expect(find.text('Output Tokens'), findsOneWidget);
+      expect(find.text('64'), findsOneWidget);
       expect(find.text('AI Review'), findsOneWidget);
       expect(find.text('88/100'), findsOneWidget);
       expect(find.text('high'), findsWidgets);
@@ -121,6 +125,7 @@ SessionRecord _record({Review? review}) {
       finalStatus: ' M apps/desktop/lib/features/sessions/diff_viewer.dart',
       gitDiff: _diff,
       responseText: _responseText,
+      tokenUsage: const TokenUsage(inputTokens: 128, outputTokens: 64),
       changedFiles: const [
         'apps/desktop/lib/features/sessions/diff_viewer.dart',
       ],

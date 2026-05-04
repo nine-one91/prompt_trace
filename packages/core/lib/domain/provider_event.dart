@@ -1,4 +1,5 @@
 import 'session_status.dart';
+import 'token_usage.dart';
 
 sealed class ProviderEvent {
   const ProviderEvent({
@@ -38,10 +39,12 @@ final class SessionEnded extends ProviderEvent {
     required this.status,
     this.errorMessage,
     this.responseText = '',
+    this.tokenUsage = const TokenUsage(),
     super.rawMetadata,
   });
 
   final SessionStatus status;
   final String? errorMessage;
   final String responseText;
+  final TokenUsage tokenUsage;
 }

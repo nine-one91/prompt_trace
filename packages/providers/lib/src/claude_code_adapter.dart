@@ -95,6 +95,7 @@ final class ClaudeCodeAdapter implements ProviderAdapter {
             _optionalString(payload, 'response_text') ??
             _optionalString(payload, 'last_assistant_message') ??
             '',
+        tokenUsage: _tokenUsageFromPayload(payload),
         rawMetadata: rawMetadata,
       ),
     );
@@ -136,4 +137,35 @@ SessionStatus _statusFromPayload(Map<String, Object?> payload) {
     (status) => status.name == value,
     orElse: () => SessionStatus.failed,
   );
+}
+
+TokenUsage _tokenUsageFromPayload(Map<String, Object?> payload) {
+  final tokenUsage = _tokenUsageFromMap(payload['token_usage']);
+  if (!tokenUsage.isEmpty) {
+    return tokenUsage;
+  }
+
+  return _tokenUsageFromMap(payload['usage']);
+}
+
+TokenUsage _tokenUsageFromMap(Object? value) {
+  if (value is! Map<Object?, Object?>) {
+    return const TokenUsage();
+  }
+
+  final inputTokens =
+      _intValue(value['input_tokens']) +
+      _intValue(value['cache_creation_input_tokens']) +
+      _intValue(value['cache_read_input_tokens']);
+  final outputTokens = _intValue(value['output_tokens']);
+
+  return TokenUsage(inputTokens: inputTokens, outputTokens: outputTokens);
+}
+
+int _intValue(Object? value) {
+  if (value is int) {
+    return value;
+  }
+
+  return 0;
 }

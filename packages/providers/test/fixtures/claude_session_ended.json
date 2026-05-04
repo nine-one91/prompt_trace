@@ -4,6 +4,12 @@
   "status": "completed",
   "occurred_at": "2026-05-04T07:02:00.000Z",
   "last_assistant_message": "Added a focused empty-state widget test and verified it passes.",
+  "usage": {
+    "input_tokens": 120,
+    "cache_creation_input_tokens": 10,
+    "cache_read_input_tokens": 5,
+    "output_tokens": 42
+  },
   "metadata": {
     "provider_raw_event_name": "fixture-end",
     "transcript_path": "/tmp/prompttrace-fixture/transcript.jsonl"

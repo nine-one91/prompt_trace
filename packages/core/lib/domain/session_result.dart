@@ -1,12 +1,14 @@
 import 'captured_command.dart';
 import 'file_stats.dart';
 import 'reliability.dart';
+import 'token_usage.dart';
 
 final class SessionResult {
   const SessionResult({
     required this.id,
     required this.sessionId,
     this.responseText = '',
+    this.tokenUsage = const TokenUsage(),
     required this.finalStatus,
     required this.gitDiff,
     required this.changedFiles,
@@ -21,6 +23,7 @@ final class SessionResult {
     required String id,
     required String sessionId,
     String responseText = '',
+    TokenUsage tokenUsage = const TokenUsage(),
     required String finalStatus,
     required String gitDiff,
     required List<String> changedFiles,
@@ -34,6 +37,7 @@ final class SessionResult {
       id: id,
       sessionId: sessionId,
       responseText: responseText,
+      tokenUsage: tokenUsage,
       finalStatus: finalStatus,
       gitDiff: gitDiff,
       changedFiles: changedFiles,
@@ -52,6 +56,7 @@ final class SessionResult {
   final String id;
   final String sessionId;
   final String responseText;
+  final TokenUsage tokenUsage;
   final String finalStatus;
   final String gitDiff;
   final List<String> changedFiles;

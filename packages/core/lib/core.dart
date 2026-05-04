@@ -12,6 +12,7 @@ export 'domain/session.dart';
 export 'domain/session_record.dart';
 export 'domain/session_result.dart';
 export 'domain/session_status.dart';
+export 'domain/token_usage.dart';
 export 'repositories/git_repository.dart';
 export 'repositories/review_repository.dart';
 export 'repositories/session_repository.dart';
