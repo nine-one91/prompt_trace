@@ -37,9 +37,11 @@ final class SessionEnded extends ProviderEvent {
     required super.occurredAt,
     required this.status,
     this.errorMessage,
+    this.responseText = '',
     super.rawMetadata,
   });
 
   final SessionStatus status;
   final String? errorMessage;
+  final String responseText;
 }

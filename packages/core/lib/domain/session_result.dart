@@ -6,6 +6,7 @@ final class SessionResult {
   const SessionResult({
     required this.id,
     required this.sessionId,
+    this.responseText = '',
     required this.finalStatus,
     required this.gitDiff,
     required this.changedFiles,
@@ -19,6 +20,7 @@ final class SessionResult {
   factory SessionResult.fromBaseline({
     required String id,
     required String sessionId,
+    String responseText = '',
     required String finalStatus,
     required String gitDiff,
     required List<String> changedFiles,
@@ -31,6 +33,7 @@ final class SessionResult {
     return SessionResult(
       id: id,
       sessionId: sessionId,
+      responseText: responseText,
       finalStatus: finalStatus,
       gitDiff: gitDiff,
       changedFiles: changedFiles,
@@ -48,6 +51,7 @@ final class SessionResult {
 
   final String id;
   final String sessionId;
+  final String responseText;
   final String finalStatus;
   final String gitDiff;
   final List<String> changedFiles;

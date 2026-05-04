@@ -24,6 +24,8 @@ class ResultPanel extends StatelessWidget {
               style: Theme.of(context).textTheme.bodyMedium,
             )
           else ...[
+            _ClaudeResponse(responseText: result.responseText),
+            const SizedBox(height: 10),
             _FileList(title: 'Changed Files', files: result.changedFiles),
             const SizedBox(height: 10),
             _FileList(title: 'Untracked Files', files: result.untrackedFiles),
@@ -37,6 +39,42 @@ class ResultPanel extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+class _ClaudeResponse extends StatelessWidget {
+  const _ClaudeResponse({required this.responseText});
+
+  final String responseText;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = responseText.trim();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Claude Response',
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+            color: PromptTraceColors.textPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 4),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 64),
+          child: SingleChildScrollView(
+            child: SelectableText(
+              text.isEmpty ? 'No Claude response captured.' : text,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: PromptTraceColors.textSecondary,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

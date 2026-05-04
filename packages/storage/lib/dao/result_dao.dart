@@ -15,6 +15,7 @@ final class ResultDao {
       INSERT OR IGNORE INTO results (
         id,
         session_id,
+        response_text,
         final_status,
         git_diff,
         changed_files_json,
@@ -23,11 +24,12 @@ final class ResultDao {
         captured_commands_json,
         reliability,
         created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ''',
       [
         result.id,
         result.sessionId,
+        result.responseText,
         result.finalStatus,
         result.gitDiff,
         encodeStringList(result.changedFiles),

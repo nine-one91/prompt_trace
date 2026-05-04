@@ -28,12 +28,14 @@ void main() {
       String sessionId = 'claude-session-5',
       SessionStatus status = SessionStatus.completed,
       String? errorMessage,
+      String responseText = 'Implemented the requested collector changes.',
     }) {
       return SessionEnded(
         sessionId: sessionId,
         provider: 'claude-code',
         status: status,
         errorMessage: errorMessage,
+        responseText: responseText,
         occurredAt: endedAt,
         rawMetadata: const {'hook': 'session-end'},
       );
@@ -126,6 +128,10 @@ void main() {
       ]);
       expect(record.result!.fileStats.modified, 1);
       expect(record.result!.createdAt, endedAt);
+      expect(
+        record.result!.responseText,
+        'Implemented the requested collector changes.',
+      );
       expect(record.review, isNotNull);
       expect(record.review!.status, ReviewStatus.completed);
     });
