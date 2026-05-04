@@ -90,6 +90,10 @@ void main() {
       expect(record, isNotNull);
       expect(record!.result, isNotNull);
       expect(record.result!.id, 'result-1');
+      expect(
+        record.result!.responseText,
+        'Implemented the storage schema and DAO mapping.',
+      );
       expect(record.result!.changedFiles, [
         'packages/storage/lib/storage.dart',
       ]);
@@ -278,6 +282,7 @@ SessionResult _buildResult({
     sessionId: sessionId,
     finalStatus: ' M packages/storage/lib/storage.dart',
     gitDiff: 'diff --git a/packages/storage/lib/storage.dart',
+    responseText: 'Implemented the storage schema and DAO mapping.',
     changedFiles: const ['packages/storage/lib/storage.dart'],
     untrackedFiles: const ['packages/storage/test/session_dao_test.dart'],
     fileStats: const FileStats(added: 1, modified: 1, deleted: 0),

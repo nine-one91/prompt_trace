@@ -4,8 +4,16 @@ void migrateToSchemaV1(Database sqlite) {
   sqlite
     ..execute(_createSessionsTable)
     ..execute(_createResultsTable)
-    ..execute(_createReviewsTable)
-    ..execute('PRAGMA user_version = 1');
+    ..execute(_createReviewsTable);
+
+  _addColumnIfMissing(
+    sqlite,
+    table: 'results',
+    column: 'response_text',
+    definition: "TEXT NOT NULL DEFAULT ''",
+  );
+
+  sqlite.execute('PRAGMA user_version = 1');
 }
 
 const _createSessionsTable = '''
@@ -34,6 +42,7 @@ const _createResultsTable = '''
 CREATE TABLE IF NOT EXISTS results (
   id TEXT PRIMARY KEY,
   session_id TEXT NOT NULL,
+  response_text TEXT NOT NULL DEFAULT '',
   final_status TEXT NOT NULL,
   git_diff TEXT NOT NULL,
   changed_files_json TEXT NOT NULL DEFAULT '[]',
@@ -45,6 +54,21 @@ CREATE TABLE IF NOT EXISTS results (
   FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
 );
 ''';
+
+void _addColumnIfMissing(
+  Database sqlite, {
+  required String table,
+  required String column,
+  required String definition,
+}) {
+  final columns = sqlite.select('PRAGMA table_info($table)');
+  final hasColumn = columns.any((row) => row['name'] == column);
+  if (hasColumn) {
+    return;
+  }
+
+  sqlite.execute('ALTER TABLE $table ADD COLUMN $column $definition');
+}
 
 const _createReviewsTable = '''
 CREATE TABLE IF NOT EXISTS reviews (

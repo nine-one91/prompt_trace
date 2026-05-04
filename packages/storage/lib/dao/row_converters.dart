@@ -101,6 +101,7 @@ SessionResult resultFromRow(Row row) {
   return SessionResult(
     id: row['id']! as String,
     sessionId: row['session_id']! as String,
+    responseText: row['response_text']! as String,
     finalStatus: row['final_status']! as String,
     gitDiff: row['git_diff']! as String,
     changedFiles: decodeStringList(row['changed_files_json']),

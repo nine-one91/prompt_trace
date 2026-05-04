@@ -52,6 +52,10 @@ void main() {
         expect(ended.provider, 'claude-code');
         expect(ended.status, SessionStatus.completed);
         expect(ended.occurredAt, DateTime.utc(2026, 5, 4, 7, 2));
+        expect(
+          ended.responseText,
+          'Added a focused empty-state widget test and verified it passes.',
+        );
         expect(jsonEncode(ended.rawMetadata), contains('fixture-end'));
       },
     );

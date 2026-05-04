@@ -96,6 +96,7 @@ void _expectV1Schema(Database sqlite) {
   expect(_columnNames(sqlite, 'results'), [
     'id',
     'session_id',
+    'response_text',
     'final_status',
     'git_diff',
     'changed_files_json',

@@ -91,6 +91,10 @@ final class ClaudeCodeAdapter implements ProviderAdapter {
         occurredAt: occurredAt,
         status: _statusFromPayload(payload),
         errorMessage: _optionalString(payload, 'error_message'),
+        responseText:
+            _optionalString(payload, 'response_text') ??
+            _optionalString(payload, 'last_assistant_message') ??
+            '',
         rawMetadata: rawMetadata,
       ),
     );

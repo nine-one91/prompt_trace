@@ -12,6 +12,8 @@ void main() {
 
       expect(find.text('Original Prompt'), findsWidgets);
       expect(find.text(_prompt), findsNWidgets(2));
+      expect(find.text('Claude Response'), findsOneWidget);
+      expect(find.text(_responseText), findsOneWidget);
       expect(find.text('Changed Files'), findsOneWidget);
       expect(
         find.text('apps/desktop/lib/features/sessions/diff_viewer.dart'),
@@ -118,6 +120,7 @@ SessionRecord _record({Review? review}) {
       sessionId: sessionId,
       finalStatus: ' M apps/desktop/lib/features/sessions/diff_viewer.dart',
       gitDiff: _diff,
+      responseText: _responseText,
       changedFiles: const [
         'apps/desktop/lib/features/sessions/diff_viewer.dart',
       ],
@@ -162,6 +165,9 @@ const _prompt =
 
 const _suggestion =
     'Render the PromptTrace session detail screen and verify prompt, diff, review, and suggestions widget states.';
+
+const _responseText =
+    'Implemented the session detail screen and added focused widget coverage.';
 
 const _diff = '''
 diff --git a/apps/desktop/lib/features/sessions/diff_viewer.dart b/apps/desktop/lib/features/sessions/diff_viewer.dart

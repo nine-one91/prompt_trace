@@ -85,6 +85,7 @@ final class SessionCollector {
       result = SessionResult.fromBaseline(
         id: '${session.id}-result',
         sessionId: session.id,
+        responseText: event.responseText,
         finalStatus: await _gitRepository.statusShort(
           repoPath: session.repoPath,
         ),
